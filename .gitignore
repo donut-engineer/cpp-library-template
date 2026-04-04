@@ -1,0 +1,42 @@
+# Build directories
+build/
+
+# Install directories
+install/
+
+# Compiled object files
+*.o
+*.obj
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Libraries
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Ninja build files
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Dependency directories
+_deps/
+
+# IDE / editor files
+*.swp
+*.swo
+*~
+.DS_Store
+
+.claude/worktrees/

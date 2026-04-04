@@ -1,0 +1,42 @@
+name: Build Dev Container Image
+
+on:
+  workflow_call:
+
+jobs:
+  build-image:
+    name: Build Dev Container Image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore container image cache
+        id: image-cache
+        uses: actions/cache@v4
+        with:
+          path: my-library-devcontainer.tar
+          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          restore-keys: devcontainer-
+
+      # If the Dockerfile changed (exact key miss) but an older image was
+      # restored via restore-keys, load it to seed Podman's layer cache so
+      # only the changed layers need to be rebuilt.
+      - name: Seed layer cache from previous image
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ -f my-library-devcontainer.tar ]; then
+            podman load -i my-library-devcontainer.tar || true
+          fi
+
+      - name: Build container image
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        run: podman build -t my-library-devcontainer:ci -f MyLibraryDevContainer .
+
+      - name: Save container image
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        run: |
+          rm -f my-library-devcontainer.tar
+          podman save my-library-devcontainer:ci -o my-library-devcontainer.tar

@@ -1,0 +1,46 @@
+# Linux x64 Developer Setup
+
+> Platform: Ubuntu 24.04 x64
+
+## Prerequisites
+
+Install the following packages:
+
+```bash
+sudo apt update
+sudo apt install -y git cmake ninja-build clang-18 lld-18
+```
+
+Ubuntu 24.04 ships CMake 3.28 and Clang 18 in the default repositories — no additional PPAs are required.
+
+### ARM Cross-Compilation (Optional)
+
+Only needed for the `linux-x64-cross-arm-*` presets:
+
+```bash
+sudo apt install -y gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
+```
+
+## Verify Installation
+
+```bash
+git --version
+cmake --version
+ninja --version
+clang-18 --version
+```
+
+## Build Quickstart
+
+```bash
+# Configure
+cmake --preset linux-x64-debug
+
+# Build
+cmake --build --preset linux-x64-debug
+
+# Test
+ctest --preset linux-x64-debug
+```
+
+See [README.md](../README.md) for the full list of available presets and common commands.

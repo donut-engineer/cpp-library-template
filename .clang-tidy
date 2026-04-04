@@ -1,0 +1,200 @@
+# .clang-tidy
+# C++17 configuration for the myLibrary library.
+# Compiler: clang-18. Build system: CMake + Ninja.
+# Coding standard: docs/standards.md
+#   camelCase  — namespaces, variable names
+#   PascalCase — class names
+
+---
+
+# Analyze only project headers; exclude _deps/ (FetchContent third-party).
+HeaderFilterRegex: '^((?!_deps).)*$'
+
+# All clang-tidy diagnostics are hard build errors.
+WarningsAsErrors: '*'
+
+# ---------------------------------------------------------------------------
+# Check selection.
+#
+# Strategy:
+#   1. Disable everything with -*.
+#   2. Enable safety-relevant categories by wildcard.
+#   3. Disable specific checks within those categories that are noisy,
+#      duplicate aliases, or inapplicable to this project.
+#
+# Intentionally excluded categories (not relevant to this project):
+#   fuchsia-*, google-*, llvm-*, llvmlibc-*, android-*, objc-*,
+#   altera-*, zircon-*, abseil-*, boost-*, mpi-*, openmp-*
+# ---------------------------------------------------------------------------
+Checks: >-
+  -*,
+
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+
+  cert-*,
+  -cert-err58-cpp,
+
+  clang-analyzer-*,
+
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+
+  modernize-loop-convert,
+  modernize-make-shared,
+  modernize-make-unique,
+  modernize-pass-by-value,
+  modernize-redundant-void-arg,
+  modernize-replace-auto-ptr,
+  modernize-replace-disallow-copy-and-assign-macro,
+  modernize-return-braced-init-list,
+  modernize-shrink-to-fit,
+  modernize-unary-static-assert,
+  modernize-use-bool-literals,
+  modernize-use-default-member-init,
+  modernize-use-emplace,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-using,
+
+  performance-*,
+
+  readability-*,
+  -readability-braces-around-statements,
+  -readability-else-after-return,
+  -readability-magic-numbers,
+  readability-magic-numbers
+
+CheckOptions:
+  # -------------------------------------------------------------------------
+  # readability-magic-numbers: allow common embedded integer literals.
+  # All other integer constants must be named.
+  # -------------------------------------------------------------------------
+  - key:   readability-magic-numbers.IgnoredIntegerValues
+    value: '0;1;2;8;16;32;64;128;255;256'
+  - key:   readability-magic-numbers.IgnoredFloatingPointValues
+    value: '0.0;1.0'
+
+  # -------------------------------------------------------------------------
+  # Naming conventions (readability-identifier-naming).
+  #
+  # Stated in docs/standards.md:
+  #   camelCase  — namespaces, variable names
+  #   PascalCase — class names
+  #
+  # Extended to cover all identifier categories not explicitly stated,
+  # following natural convention for embedded/safety-critical C++.
+  # -------------------------------------------------------------------------
+
+  # Namespaces — camelCase (standards.md)
+  - key:   readability-identifier-naming.NamespaceCase
+    value: camelBack
+
+  # Classes and structs — PascalCase (standards.md)
+  - key:   readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key:   readability-identifier-naming.StructCase
+    value: CamelCase
+
+  # Enums — PascalCase (consistent with class naming)
+  - key:   readability-identifier-naming.EnumCase
+    value: CamelCase
+  # Enum values — UPPER_CASE (common in embedded/safety C++, aids grep in audits)
+  - key:   readability-identifier-naming.EnumConstantCase
+    value: UPPER_CASE
+
+  # Template parameters — PascalCase (consistent with class naming)
+  - key:   readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+  - key:   readability-identifier-naming.TemplateTemplateParameterCase
+    value: CamelCase
+  - key:   readability-identifier-naming.TypeTemplateParameterCase
+    value: CamelCase
+
+  # Type aliases and typedefs — PascalCase (consistent with class naming)
+  - key:   readability-identifier-naming.TypeAliasCase
+    value: CamelCase
+  - key:   readability-identifier-naming.TypedefCase
+    value: CamelCase
+
+  # Functions (free and member) — camelCase (natural extension of variable policy)
+  - key:   readability-identifier-naming.FunctionCase
+    value: CamelCase
+  - key:   readability-identifier-naming.MethodCase
+    value: CamelCase
+
+  # Variables (all storage classes) — camelCase (standards.md)
+  - key:   readability-identifier-naming.VariableCase
+    value: camelBack
+  - key:   readability-identifier-naming.LocalVariableCase
+    value: camelBack
+  - key:   readability-identifier-naming.StaticVariableCase
+    value: camelBack
+  - key:   readability-identifier-naming.GlobalVariableCase
+    value: camelBack
+  - key:   readability-identifier-naming.MemberCase
+    value: camelBack
+
+  # Parameters — camelCase (consistent with variable naming)
+  - key:   readability-identifier-naming.ParameterCase
+    value: camelBack
+
+  # Constants and constexpr — UPPER_CASE (distinguishes constants from variables,
+  # aids safety audit tooling, consistent with AUTOSAR C++14 A2-10-*)
+  - key:   readability-identifier-naming.ConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.ConstexprVariableCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.GlobalConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.StaticConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.MemberConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.LocalConstantCase
+    value: UPPER_CASE
+
+  # Macros — UPPER_CASE (universal convention; CERT DCL37-C)
+  - key:   readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+
+  # -------------------------------------------------------------------------
+  # cppcoreguidelines-special-member-functions: enforce Rule of Five but allow
+  # a class that only defines a defaulted destructor.
+  # -------------------------------------------------------------------------
+  - key:   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor
+    value: '1'
+
+  # -------------------------------------------------------------------------
+  # readability-function-size: enforce a maximum function length.
+  # Functions must be fewer than 75 lines (LineThreshold flags > 74).
+  # -------------------------------------------------------------------------
+  - key:   readability-function-size.LineThreshold
+    value: '74'
+
+  # -------------------------------------------------------------------------
+  # readability-function-cognitive-complexity: flag overly complex functions.
+  # Threshold of 25 is a reasonable starting point for safety-critical code.
+  # -------------------------------------------------------------------------
+  - key:   readability-function-cognitive-complexity.Threshold
+    value: '25'
+
+  # -------------------------------------------------------------------------
+  # modernize-use-default-member-init: do not force assignment-style init
+  # (prefer brace-init for consistency with C++17 aggregate init).
+  # -------------------------------------------------------------------------
+  - key:   modernize-use-default-member-init.UseAssignment
+    value: '0'
+
+  # -------------------------------------------------------------------------
+  # performance-move-const-arg: warn on moves of trivially copyable types
+  # (most types in embedded are small; a move of them is just a copy).
+  # -------------------------------------------------------------------------
+  - key:   performance-move-const-arg.CheckTriviallyCopyableMove
+    value: '1'

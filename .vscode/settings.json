@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "MyLibraryDevContainer": "dockerfile",
+        "*Containerfile": "dockerfile"
+    }
+}

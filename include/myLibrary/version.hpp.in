@@ -1,0 +1,11 @@
+#pragma once
+
+#define MY_LIBRARY_VERSION_MAJOR @VERSION_MAJOR@
+#define MY_LIBRARY_VERSION_MINOR @VERSION_MINOR@
+#define MY_LIBRARY_VERSION_PATCH @VERSION_PATCH@
+
+// Base version: major.minor.patch
+#define MY_LIBRARY_VERSION "@VERSION@"
+
+// Full version: major.minor.patch on release branch, otherwise major.minor.patch-<commit-id>[-dirty]
+#define MY_LIBRARY_VERSION_FULL "@VERSION_FULL@"

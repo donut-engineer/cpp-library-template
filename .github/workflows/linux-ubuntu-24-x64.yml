@@ -1,0 +1,112 @@
+name: Linux Ubuntu 24.04 x64
+
+on:
+  workflow_call:
+    inputs:
+      create_release:
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: linux-x64-debug
+            run_tests: true
+            package: false
+          - preset: linux-x64-release
+            run_tests: true
+            package: true
+          - preset: linux-x64-cross-arm-debug
+            run_tests: false
+            package: false
+          - preset: linux-x64-cross-arm-release
+            run_tests: false
+            package: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore container image cache
+        uses: actions/cache/restore@v4
+        with:
+          path: my-library-devcontainer.tar
+          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          fail-on-cache-miss: true
+
+      - name: Load container image
+        run: podman load -i my-library-devcontainer.tar
+
+      - name: Restore dependency cache
+        uses: actions/cache@v4
+        with:
+          path: build/${{ matrix.preset }}/_deps
+          key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('tests/CMakeLists.txt') }}
+
+      - name: Configure (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON
+
+      - name: Build (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
+
+      - name: Test (${{ matrix.preset }})
+        if: matrix.run_tests
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            ctest --preset ${{ matrix.preset }} --output-on-failure
+
+      - name: Install (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --install build/${{ matrix.preset }}
+
+      - name: Package (${{ matrix.preset }})
+        if: matrix.package
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cpack --preset ${{ matrix.preset }}
+
+      - name: Upload package artifacts
+        if: matrix.package
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/my-library-*.tar.gz
+          if-no-files-found: error
+
+      - name: Configure (${{ matrix.preset }} with coverage)
+        if: matrix.preset == 'linux-x64-debug'
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --preset ${{ matrix.preset }} -DENABLE_COVERAGE=ON
+
+      - name: Build coverage (${{ matrix.preset }})
+        if: matrix.preset == 'linux-x64-debug'
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)

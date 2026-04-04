@@ -1,0 +1,58 @@
+name: Documentation
+
+on:
+  workflow_call:
+
+jobs:
+  docs:
+    name: Generate Doxygen Documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore container image cache
+        uses: actions/cache/restore@v4
+        with:
+          path: my-library-devcontainer.tar
+          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          fail-on-cache-miss: true
+
+      - name: Load container image
+        run: podman load -i my-library-devcontainer.tar
+
+      - name: Configure
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --preset linux-x64-release
+
+      - name: Generate Documentation
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --build build/linux-x64-release --target Docs
+
+      - name: Install Documentation
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --install build/linux-x64-release --component Docs
+
+      - name: Package Documentation
+        run: |
+          tar -czf "${{ github.workspace }}/my-library-docs.tar.gz" \
+            -C "${{ github.workspace }}/install/linux-x64-release/share/doc/my-library" \
+            .
+
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-docs
+          path: my-library-docs.tar.gz
+          if-no-files-found: error

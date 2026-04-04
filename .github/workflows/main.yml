@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - release
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-image:
+    uses: ./.github/workflows/build-image.yml
+
+  linux-ubuntu-24-x64:
+    needs: build-image
+    uses: ./.github/workflows/linux-ubuntu-24-x64.yml
+    permissions:
+      contents: write
+    with:
+      create_release: ${{ github.ref_type == 'tag' }}
+
+  docs:
+    needs: build-image
+    uses: ./.github/workflows/docs.yml
+
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-24.04
+    needs: [linux-ubuntu-24-x64, docs]
+    if: github.ref_type == 'tag'
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: dist/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "Release ${{ github.ref_name }}" \
+            --generate-notes \
+            dist/*.tar.gz
