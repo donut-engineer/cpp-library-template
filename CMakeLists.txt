@@ -20,7 +20,7 @@ set(CMAKE_CXX_CLANG_TIDY
 include(FetchContent)
 FetchContent_Declare(cmake_utilities
     GIT_REPOSITORY https://github.com/tcarter690/cmake-utilities.git
-    GIT_TAG develop
+    GIT_TAG v1.1.0
 )
 FetchContent_MakeAvailable(cmake_utilities)
 include(${cmake_utilities_SOURCE_DIR}/cmake/cmake-utilities.cmake)
@@ -88,24 +88,10 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
 endif()
 
 include(find-modules)
-generate_find_static_module(
+generate_find_module(
     MODULE_NAME "MyLibraryStatic"
     NAMESPACE "MyLibrary"
     TARGET_NAME "myLibrary"
-    HEADER_NAME "myLibrary/myLibrary.hpp"
-    PACKAGE_DOC "my-library"
-)
-generate_find_shared_module(
-    MODULE_NAME "MyLibraryShared"
-    NAMESPACE "MyLibrary"
-    TARGET_NAME "myLibraryShared"
-    HEADER_NAME "myLibrary/myLibrary.hpp"
-    PACKAGE_DOC "my-library"
-)
-generate_find_interface_module(
-    MODULE_NAME "MyLibraryInterface"
-    NAMESPACE "MyLibrary"
-    TARGET_NAME "myLibraryInterface"
     HEADER_NAME "myLibrary/myLibrary.hpp"
     PACKAGE_DOC "my-library"
 )
