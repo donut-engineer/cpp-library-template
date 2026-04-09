@@ -51,11 +51,14 @@ jobs:
           key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('tests/CMakeLists.txt') }}
 
       - name: Configure (${{ matrix.preset }})
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           podman run --rm \
+            -e GH_TOKEN \
             --volume "${{ github.workspace }}:/workspace:z" \
             my-library-devcontainer:ci \
-            cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON
+            bash -c "git config --global url.\"https://x-access-token:\${GH_TOKEN}@github.com/\".insteadOf \"https://github.com/\" && cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON"
 
       - name: Build (${{ matrix.preset }})
         run: |
@@ -96,12 +99,15 @@ jobs:
           if-no-files-found: error
 
       - name: Configure (${{ matrix.preset }} with coverage)
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         if: matrix.preset == 'linux-x64-debug'
         run: |
           podman run --rm \
+            -e GH_TOKEN \
             --volume "${{ github.workspace }}:/workspace:z" \
             my-library-devcontainer:ci \
-            cmake --preset ${{ matrix.preset }} -DENABLE_COVERAGE=ON
+            bash -c "git config --global url.\"https://x-access-token:\${GH_TOKEN}@github.com/\".insteadOf \"https://github.com/\" && cmake --preset ${{ matrix.preset }} -DENABLE_COVERAGE=ON"
 
       - name: Build coverage (${{ matrix.preset }})
         if: matrix.preset == 'linux-x64-debug'

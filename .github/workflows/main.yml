@@ -20,10 +20,12 @@ jobs:
       contents: write
     with:
       create_release: ${{ github.ref_type == 'tag' }}
+    secrets: inherit
 
   docs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
+    secrets: inherit
 
   release:
     name: Create GitHub Release

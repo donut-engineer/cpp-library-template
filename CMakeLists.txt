@@ -17,6 +17,14 @@ set(CMAKE_CXX_CLANG_TIDY
     "--use-color"
 )
 
+include(FetchContent)
+FetchContent_Declare(cmake_utilities
+    GIT_REPOSITORY https://github.com/tcarter690/cmake-utilities.git
+    GIT_TAG develop
+)
+FetchContent_MakeAvailable(cmake_utilities)
+include(${cmake_utilities_SOURCE_DIR}/cmake/cmake-utilities.cmake)
+
 include(CTest)
 
 option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
@@ -32,7 +40,7 @@ add_custom_target(generate_version ALL
         -D VERSION_PATCH=${PROJECT_VERSION_PATCH}
         -D TEMPLATE=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp.in
         -D OUTPUT=${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
-        -P ${CMAKE_SOURCE_DIR}/cmake/generate-version.cmake
+        -P ${CMAKE_UTILITIES_DIR}/generate-version.cmake
     COMMENT "Generating version header"
 )
 
@@ -79,5 +87,43 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
     )
 endif()
 
-include(cmake/install-rules.cmake)
-include(cmake/package-rules.cmake)
+include(find-modules)
+generate_find_static_module(
+    MODULE_NAME "MyLibraryStatic"
+    NAMESPACE "MyLibrary"
+    TARGET_NAME "myLibrary"
+    HEADER_NAME "myLibrary/myLibrary.hpp"
+    PACKAGE_DOC "my-library"
+)
+generate_find_shared_module(
+    MODULE_NAME "MyLibraryShared"
+    NAMESPACE "MyLibrary"
+    TARGET_NAME "myLibraryShared"
+    HEADER_NAME "myLibrary/myLibrary.hpp"
+    PACKAGE_DOC "my-library"
+)
+generate_find_interface_module(
+    MODULE_NAME "MyLibraryInterface"
+    NAMESPACE "MyLibrary"
+    TARGET_NAME "myLibraryInterface"
+    HEADER_NAME "myLibrary/myLibrary.hpp"
+    PACKAGE_DOC "my-library"
+)
+
+include(config-template)
+generate_config_template(PACKAGE_NAME "my-library")
+
+include(install-rules)
+library_install_rules(
+    PACKAGE_NAME "my-library"
+    NAMESPACE "my-library"
+    STATIC_TARGET myLibrary
+    SHARED_TARGET myLibraryShared
+    INTERFACE_TARGET myLibraryInterface
+)
+
+include(package-rules)
+library_package_rules(
+    PACKAGE_NAME "my-library"
+    DESCRIPTION "My Library C++ Library"
+)
