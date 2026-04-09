@@ -2,7 +2,7 @@
 
 // Replace this placeholder with a real usage example of your library.
 auto main() -> int {
-    myLibrary::MyLibrary lib;
-    (void)lib;
+    const myLibrary::MyLibrary LIB;
+    (void)LIB;
     return 0;
 }
