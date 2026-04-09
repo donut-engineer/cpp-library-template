@@ -29,6 +29,13 @@ jobs:
           - preset: linux-x64-cross-arm-release
             run_tests: false
             package: true
+          - preset: linux-x64-cross-windows-x64-debug
+            run_tests: false
+            package: false
+          - preset: linux-x64-cross-windows-x64-release
+            run_tests: false
+            package: true
+
 
     steps:
       - name: Checkout

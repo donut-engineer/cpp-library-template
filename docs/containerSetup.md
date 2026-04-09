@@ -63,7 +63,11 @@ Replace `linux-x64-debug` with any supported Linux preset.
 | `linux-x64-release` | Linux x64 Release |
 | `linux-x64-cross-arm-debug` | Linux x64 Cross-compile ARM Debug |
 | `linux-x64-cross-arm-release` | Linux x64 Cross-compile ARM Release |
+| `linux-x64-cross-windows-x64-debug` | Linux x64 Cross-compile Windows x64 Debug |
+| `linux-x64-cross-windows-x64-release` | Linux x64 Cross-compile Windows x64 Release |
 
 > ARM cross-compile presets produce binaries for ARM and cannot be executed on an x64 host. Use these presets for build verification only.
+
+> Windows x64 cross-compile presets produce Windows executables (`.exe` / `.dll`) and cannot be executed on a Linux host. Use these presets for build verification only.
 
 See [README.md](../README.md) for the full list of common CMake commands.

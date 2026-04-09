@@ -69,10 +69,8 @@ Requires **CMake 3.25+**, **Clang 18**, and **Ninja**.
 | `linux-x64-release` | Linux | x64 | Release |
 | `linux-x64-cross-arm-debug` | Linux | ARM | Debug |
 | `linux-x64-cross-arm-release` | Linux | ARM | Release |
-| `windows-x64-debug` | Windows | x64 | Debug |
-| `windows-x64-release` | Windows | x64 | Release |
-| `windows-x64-cross-arm-debug` | Windows | ARM | Debug |
-| `windows-x64-cross-arm-release` | Windows | ARM | Release |
+| `linux-x64-cross-windows-x64-debug` | Windows | x64 | Debug |
+| `linux-x64-cross-windows-x64-release` | Windows | x64 | Release |
 
 ### Common Commands
 
@@ -116,6 +114,6 @@ cmake --build build/linux-x64-release --target Docs
 
 - [Linux x64 (Ubuntu 24.04)](docs/ubuntu24X64Setup.md)
 - [Container environment (Podman)](docs/containerSetup.md)
-- [Windows 11 x64](docs/windows11X64Setup.md)
+- [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)

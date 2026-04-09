@@ -5,7 +5,7 @@
 ### Restriction
 **Statically linking the MinGW runtime into any executable is prohibited.**
 
-This applies to all executables built against the Windows toolchains (`windows-x64-*`, `windows-arm-*`).
+This applies to all executables built against the Windows toolchains (`linux-x64-cross-windows-x64-*`).
 
 ### Rationale
 The MinGW-w64 runtime libraries are licensed under the GPL with the GCC Runtime Library Exception. While the exception permits commercial and closed-source use, statically linking the runtime embeds GPL-licensed code directly into the executable, which introduces avoidable copyleft risk for downstream distributors.

@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc-arm-linux-gnueabihf \
     libc6-dev-armhf-cross \
     libstdc++-13-dev-armhf-cross \
+    gcc-mingw-w64-x86-64 \
+    g++-mingw-w64-x86-64 \
     clang-tidy-18 \
     doxygen \
     llvm-18-dev \
