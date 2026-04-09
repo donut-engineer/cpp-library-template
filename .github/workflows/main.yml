@@ -22,15 +22,6 @@ jobs:
       create_release: ${{ github.ref_type == 'tag' }}
     secrets: inherit
 
-  linux-cross-windows-x64:
-    needs: build-image
-    uses: ./.github/workflows/linux-ubuntu-24-cross-windows-x64.yml
-    permissions:
-      contents: write
-    with:
-      create_release: ${{ github.ref_type == 'tag' }}
-    secrets: inherit
-
   docs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
