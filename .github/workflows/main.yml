@@ -30,7 +30,7 @@ jobs:
   release:
     name: Create GitHub Release
     runs-on: ubuntu-24.04
-    needs: [linux-ubuntu-24-x64, linux-cross-windows-x64, docs]
+    needs: [linux-ubuntu-24-x64, docs]
     if: github.ref_type == 'tag'
     timeout-minutes: 5
     permissions:
