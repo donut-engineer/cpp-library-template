@@ -37,6 +37,26 @@ Three build targets are provided out of the box:
 
 ---
 
+## Authentication
+
+This template uses [cmake-utilities](https://github.com/tcarter690/cmake-utilities) via FetchContent. Since that is a private repository, Git must be configured to authenticate over HTTPS.
+
+### 1. Set `GH_TOKEN`
+
+```bash
+export GH_TOKEN="ghp_your_token_here"
+```
+
+### 2. Configure Git credential helper
+
+```bash
+git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GH_TOKEN}"; }; f'
+```
+
+This keeps the token out of URLs entirely. If a clone fails, error messages will only show `https://github.com/...` with no embedded secret — safe for CI logs and terminal output.
+
+---
+
 ## Build System
 
 Requires **CMake 3.25+**, **Clang 18**, and **Ninja**.
@@ -49,10 +69,8 @@ Requires **CMake 3.25+**, **Clang 18**, and **Ninja**.
 | `linux-x64-release` | Linux | x64 | Release |
 | `linux-x64-cross-arm-debug` | Linux | ARM | Debug |
 | `linux-x64-cross-arm-release` | Linux | ARM | Release |
-| `windows-x64-debug` | Windows | x64 | Debug |
-| `windows-x64-release` | Windows | x64 | Release |
-| `windows-x64-cross-arm-debug` | Windows | ARM | Debug |
-| `windows-x64-cross-arm-release` | Windows | ARM | Release |
+| `linux-x64-cross-windows-x64-debug` | Windows | x64 | Debug |
+| `linux-x64-cross-windows-x64-release` | Windows | x64 | Release |
 
 ### Common Commands
 
@@ -96,6 +114,6 @@ cmake --build build/linux-x64-release --target Docs
 
 - [Linux x64 (Ubuntu 24.04)](docs/ubuntu24X64Setup.md)
 - [Container environment (Podman)](docs/containerSetup.md)
-- [Windows 11 x64](docs/windows11X64Setup.md)
+- [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)

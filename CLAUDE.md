@@ -4,5 +4,5 @@
 > See [docs/standards.md](docs/standards.md) for coding standards conventions.
 > See [docs/deploymentRequirements.md](docs/deploymentRequirements.md) for deployment and licensing restrictions.
 > See [docs/ubuntu24X64Setup.md](docs/ubuntu24X64Setup.md) for Ubuntu 24.04 x64 developer environment setup.
-> See [docs/windows11X64Setup.md](docs/windows11X64Setup.md) for Windows 11 x64 developer environment setup.
+> See [docs/windowsCrossCompileSetup.md](docs/windowsCrossCompileSetup.md) for Windows x64 cross-compilation setup.
 > See [docs/containerSetup.md](docs/containerSetup.md) for Podman container build environment setup.

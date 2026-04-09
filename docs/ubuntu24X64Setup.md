@@ -21,6 +21,14 @@ Only needed for the `linux-x64-cross-arm-*` presets:
 sudo apt install -y gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
 ```
 
+### Windows x64 Cross-Compilation (Optional)
+
+Only needed for the `linux-x64-cross-windows-x64-*` presets:
+
+```bash
+sudo apt install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+```
+
 ## Verify Installation
 
 ```bash

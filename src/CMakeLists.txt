@@ -1,6 +1,6 @@
 # Static library
 if(ENABLE_COVERAGE)
-    include(${CMAKE_SOURCE_DIR}/cmake/coverage.cmake)
+    include(coverage)
 endif()
 
 set(sources myLibrary.cpp)

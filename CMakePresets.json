@@ -39,32 +39,17 @@
       }
     },
     {
-      "name": "windowsX64Base",
+      "name": "linuxX64CrossWindowsX64Base",
       "hidden": true,
       "inherits": "base",
-      "toolchainFile": "${sourceDir}/cmake/toolchains/windowsX64Clang.cmake",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64CrossWinClang.cmake",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
-        "rhs": "Windows"
+        "rhs": "Linux"
       },
       "architecture": {
         "value": "x64",
-        "strategy": "external"
-      }
-    },
-    {
-      "name": "windowsX64CrossArmBase",
-      "hidden": true,
-      "inherits": "base",
-      "toolchainFile": "${sourceDir}/cmake/toolchains/windowsX64CrossArmClang.cmake",
-      "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Windows"
-      },
-      "architecture": {
-        "value": "arm",
         "strategy": "external"
       }
     },
@@ -101,33 +86,17 @@
       }
     },
     {
-      "name": "windows-x64-debug",
-      "displayName": "Windows x64 Debug",
-      "inherits": "windowsX64Base",
+      "name": "linux-x64-cross-windows-x64-debug",
+      "displayName": "Linux x64 Cross-compile Windows x64 Debug",
+      "inherits": "linuxX64CrossWindowsX64Base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
-      "name": "windows-x64-release",
-      "displayName": "Windows x64 Release",
-      "inherits": "windowsX64Base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "windows-x64-cross-arm-debug",
-      "displayName": "Windows x64 Cross-compile ARM Debug",
-      "inherits": "windowsX64CrossArmBase",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "windows-x64-cross-arm-release",
-      "displayName": "Windows x64 Cross-compile ARM Release",
-      "inherits": "windowsX64CrossArmBase",
+      "name": "linux-x64-cross-windows-x64-release",
+      "displayName": "Linux x64 Cross-compile Windows x64 Release",
+      "inherits": "linuxX64CrossWindowsX64Base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -151,20 +120,12 @@
       "configurePreset": "linux-x64-cross-arm-release"
     },
     {
-      "name": "windows-x64-debug",
-      "configurePreset": "windows-x64-debug"
+      "name": "linux-x64-cross-windows-x64-debug",
+      "configurePreset": "linux-x64-cross-windows-x64-debug"
     },
     {
-      "name": "windows-x64-release",
-      "configurePreset": "windows-x64-release"
-    },
-    {
-      "name": "windows-x64-cross-arm-debug",
-      "configurePreset": "windows-x64-cross-arm-debug"
-    },
-    {
-      "name": "windows-x64-cross-arm-release",
-      "configurePreset": "windows-x64-cross-arm-release"
+      "name": "linux-x64-cross-windows-x64-release",
+      "configurePreset": "linux-x64-cross-windows-x64-release"
     }
   ],
   "packagePresets": [
@@ -177,12 +138,8 @@
       "configurePreset": "linux-x64-cross-arm-release"
     },
     {
-      "name": "windows-x64-release",
-      "configurePreset": "windows-x64-release"
-    },
-    {
-      "name": "windows-x64-cross-arm-release",
-      "configurePreset": "windows-x64-cross-arm-release"
+      "name": "linux-x64-cross-windows-x64-release",
+      "configurePreset": "linux-x64-cross-windows-x64-release"
     }
   ],
   "testPresets": [
@@ -203,20 +160,12 @@
       "configurePreset": "linux-x64-cross-arm-release"
     },
     {
-      "name": "windows-x64-debug",
-      "configurePreset": "windows-x64-debug"
+      "name": "linux-x64-cross-windows-x64-debug",
+      "configurePreset": "linux-x64-cross-windows-x64-debug"
     },
     {
-      "name": "windows-x64-release",
-      "configurePreset": "windows-x64-release"
-    },
-    {
-      "name": "windows-x64-cross-arm-debug",
-      "configurePreset": "windows-x64-cross-arm-debug"
-    },
-    {
-      "name": "windows-x64-cross-arm-release",
-      "configurePreset": "windows-x64-cross-arm-release"
+      "name": "linux-x64-cross-windows-x64-release",
+      "configurePreset": "linux-x64-cross-windows-x64-release"
     }
   ]
 }

@@ -15,7 +15,7 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 if(ENABLE_COVERAGE)
-    include(${CMAKE_SOURCE_DIR}/cmake/coverage.cmake)
+    include(coverage)
 endif()
 
 # Disable clang-tidy and warnings on third-party GTest/GMock targets
