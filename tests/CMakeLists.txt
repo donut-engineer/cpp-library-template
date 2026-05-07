@@ -38,6 +38,6 @@ include(GoogleTest)
 gtest_add_tests(TARGET myLibraryTests)
 
 if(ENABLE_COVERAGE)
-    target_enable_coverage(myLibraryTests)
+    target_enable_coverage(TARGET myLibraryTests)
     add_coverage_report_target(TEST_TARGET myLibraryTests)
 endif()

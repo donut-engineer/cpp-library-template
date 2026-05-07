@@ -18,12 +18,11 @@ set(CMAKE_CXX_CLANG_TIDY
 )
 
 include(FetchContent)
-FetchContent_Declare(cmake_utilities
-    GIT_REPOSITORY https://github.com/tcarter690/cmake-utilities.git
-    GIT_TAG v1.1.0
+FetchContent_Declare(cmake_library_support
+    GIT_REPOSITORY https://github.com/donut-engineer/cmake-library-support.git
+    GIT_TAG v2.1.1
 )
-FetchContent_MakeAvailable(cmake_utilities)
-include(${cmake_utilities_SOURCE_DIR}/cmake/cmake-utilities.cmake)
+FetchContent_MakeAvailable(cmake_library_support)
 
 include(CTest)
 
@@ -40,7 +39,7 @@ add_custom_target(generate_version ALL
         -D VERSION_PATCH=${PROJECT_VERSION_PATCH}
         -D TEMPLATE=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp.in
         -D OUTPUT=${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
-        -P ${CMAKE_UTILITIES_DIR}/generate-version.cmake
+        -P ${CMAKE_LIBRARY_SUPPORT_DIR}/generate-version.cmake
     COMMENT "Generating version header"
 )
 
@@ -86,15 +85,6 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
         COMMENT "Generating API documentation"
     )
 endif()
-
-include(find-modules)
-generate_find_module(
-    MODULE_NAME "MyLibraryStatic"
-    NAMESPACE "MyLibrary"
-    TARGET_NAME "myLibrary"
-    HEADER_NAME "myLibrary/myLibrary.hpp"
-    PACKAGE_DOC "my-library"
-)
 
 include(config-template)
 generate_config_template(PACKAGE_NAME "my-library")

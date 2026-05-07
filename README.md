@@ -12,7 +12,7 @@ To start a new library, copy this repo and do a find-and-replace across all file
 |---|---|---|
 | `myLibrary` | `yourLibraryName` | CMake targets, source files, namespaces |
 | `my-library` | `your-library-name` | Packages, install paths, CI artifact names |
-| `MyLibrary` | `YourLibraryName` | Find modules, version macros, DevContainer |
+| `MyLibrary` | `YourLibraryName` | Version macros, DevContainer |
 | `MY_LIBRARY_` | `YOUR_LIBRARY_` | C++ preprocessor macros |
 
 Then rename:
@@ -21,7 +21,6 @@ Then rename:
 - `src/myLibrary.cpp` → `src/yourLibraryName.cpp`
 - `tests/testMyLibrary.cpp` → `tests/testYourLibraryName.cpp`
 - `cmake/my-library-config.cmake.in` → `cmake/your-library-name-config.cmake.in`
-- `cmake/FindMyLibrary*.cmake` → `cmake/FindYourLibraryName*.cmake`
 
 ---
 
@@ -37,23 +36,9 @@ Three build targets are provided out of the box:
 
 ---
 
-## Authentication
+## Dependencies
 
-This template uses [cmake-utilities](https://github.com/tcarter690/cmake-utilities) via FetchContent. Since that is a private repository, Git must be configured to authenticate over HTTPS.
-
-### 1. Set `GH_TOKEN`
-
-```bash
-export GH_TOKEN="ghp_your_token_here"
-```
-
-### 2. Configure Git credential helper
-
-```bash
-git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GH_TOKEN}"; }; f'
-```
-
-This keeps the token out of URLs entirely. If a clone fails, error messages will only show `https://github.com/...` with no embedded secret — safe for CI logs and terminal output.
+This template uses [cmake-library-support](https://github.com/donut-engineer/cmake-library-support) via FetchContent.
 
 ---
 
