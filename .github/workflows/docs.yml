@@ -24,14 +24,11 @@ jobs:
         run: podman load -i my-library-devcontainer.tar
 
       - name: Configure
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           podman run --rm \
-            -e GH_TOKEN \
             --volume "${{ github.workspace }}:/workspace:z" \
             my-library-devcontainer:ci \
-            bash -c "git config --global url.\"https://x-access-token:\${GH_TOKEN}@github.com/\".insteadOf \"https://github.com/\" && cmake --preset linux-x64-release"
+            cmake --preset linux-x64-release
 
       - name: Generate Documentation
         run: |

@@ -15,7 +15,7 @@ target_include_directories(myLibrary
 )
 add_dependencies(myLibrary generate_version)
 if(ENABLE_COVERAGE)
-    target_enable_coverage(myLibrary)
+    target_enable_coverage(TARGET myLibrary)
 endif()
 
 # Shared library
