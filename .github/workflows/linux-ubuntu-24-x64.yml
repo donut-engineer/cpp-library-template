@@ -23,18 +23,21 @@ jobs:
           - preset: linux-x64-release
             run_tests: true
             package: true
+            package_ext: tar.gz
           - preset: linux-x64-cross-arm-debug
             run_tests: false
             package: false
           - preset: linux-x64-cross-arm-release
             run_tests: false
             package: true
+            package_ext: tar.gz
           - preset: linux-x64-cross-windows-x64-debug
             run_tests: false
             package: false
           - preset: linux-x64-cross-windows-x64-release
             run_tests: false
             package: true
+            package_ext: zip
 
 
     steps:
@@ -99,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: packages-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/my-library-*.tar.gz
+          path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
           if-no-files-found: error
 
       - name: Configure (${{ matrix.preset }} with coverage)
