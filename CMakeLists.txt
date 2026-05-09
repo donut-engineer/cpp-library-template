@@ -37,10 +37,15 @@ add_custom_target(generate_version ALL
         -D VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
         -D VERSION_MINOR=${PROJECT_VERSION_MINOR}
         -D VERSION_PATCH=${PROJECT_VERSION_PATCH}
-        -D TEMPLATE=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp.in
+        -D TEMPLATE=${CMAKE_SOURCE_DIR}/cmake/version.hpp.in
         -D OUTPUT=${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
         -P ${CMAKE_LIBRARY_SUPPORT_DIR}/generate-version.cmake
     COMMENT "Generating version header"
+)
+
+install(
+    FILES ${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/myLibrary
 )
 
 # Library Building
@@ -85,6 +90,8 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
         COMMENT "Generating API documentation"
     )
 endif()
+
+include(GNUInstallDirs)
 
 include(config-template)
 generate_config_template(PACKAGE_NAME "my-library")
