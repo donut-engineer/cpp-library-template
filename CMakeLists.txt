@@ -20,7 +20,7 @@ set(CMAKE_CXX_CLANG_TIDY
 include(FetchContent)
 FetchContent_Declare(cmake_library_support
     GIT_REPOSITORY https://github.com/donut-engineer/cmake-library-support.git
-    GIT_TAG v2.1.2
+    GIT_TAG v2.1.3
 )
 FetchContent_MakeAvailable(cmake_library_support)
 
@@ -37,7 +37,7 @@ add_custom_target(generate_version ALL
         -D VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
         -D VERSION_MINOR=${PROJECT_VERSION_MINOR}
         -D VERSION_PATCH=${PROJECT_VERSION_PATCH}
-        -D TEMPLATE=${CMAKE_SOURCE_DIR}/cmake/version.hpp.in
+        -D TEMPLATE=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp.in
         -D OUTPUT=${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
         -P ${CMAKE_LIBRARY_SUPPORT_DIR}/generate-version.cmake
     COMMENT "Generating version header"
