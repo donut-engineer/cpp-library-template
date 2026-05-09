@@ -38,7 +38,7 @@ add_custom_target(generate_version ALL
         -D VERSION_MINOR=${PROJECT_VERSION_MINOR}
         -D VERSION_PATCH=${PROJECT_VERSION_PATCH}
         -D TEMPLATE=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp.in
-        -D OUTPUT=${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
+        -D OUTPUT=${CMAKE_SOURCE_DIR}/include/myLibrary/version.hpp
         -P ${CMAKE_LIBRARY_SUPPORT_DIR}/generate-version.cmake
     COMMENT "Generating version header"
 )
@@ -96,11 +96,6 @@ library_install_rules(
     STATIC_TARGET myLibrary
     SHARED_TARGET myLibraryShared
     INTERFACE_TARGET myLibraryInterface
-)
-
-install(
-    FILES ${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/myLibrary
 )
 
 include(package-rules)

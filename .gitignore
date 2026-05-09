@@ -1,6 +1,9 @@
 # Build directories
 build/
 
+# Generated headers
+include/myLibrary/version.hpp
+
 # Install directories
 install/
 
