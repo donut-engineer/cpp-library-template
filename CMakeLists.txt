@@ -43,11 +43,6 @@ add_custom_target(generate_version ALL
     COMMENT "Generating version header"
 )
 
-install(
-    FILES ${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/myLibrary
-)
-
 # Library Building
 add_subdirectory(src)
 
@@ -91,8 +86,6 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
     )
 endif()
 
-include(GNUInstallDirs)
-
 include(config-template)
 generate_config_template(PACKAGE_NAME "my-library")
 
@@ -103,6 +96,11 @@ library_install_rules(
     STATIC_TARGET myLibrary
     SHARED_TARGET myLibraryShared
     INTERFACE_TARGET myLibraryInterface
+)
+
+install(
+    FILES ${CMAKE_BINARY_DIR}/include/myLibrary/version.hpp
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/myLibrary
 )
 
 include(package-rules)
