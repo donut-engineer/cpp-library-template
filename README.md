@@ -102,3 +102,9 @@ cmake --build build/linux-x64-release --target Docs
 - [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
