@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- `LICENSE` (MIT).
+
+### Changed
+- Migrated from `cmake-utilities v1.1.0` to `cmake-library-support v2.1.3`; updated root `CMakeLists.txt`, `src/CMakeLists.txt`, `tests/CMakeLists.txt`, and `README.md` accordingly.
+- Windows cross-compile documentation rewritten in `docs/windowsCrossCompileSetup.md`; stale `docs/windows11X64Setup.md` removed.
+
+### Fixed
+- Windows CI workflow now expects `.zip` package artifact instead of `.tar.gz`.
+- `version.hpp.in` moved out of `include/` so the template is not installed as a public header; generated `include/myLibrary/version.hpp` is now git-ignored.
+
+## [1.0.1] - 2026-04-09
+
+### Fixed
+- Version number in `CMakeLists.txt`.
+
+## [1.0.0] - 2026-04-09
+
+### Added
+- C++ library template with static, shared, and interface (header-only) targets.
+- `cmake-utilities` integration for build support (coverage, versioning, install rules, packaging).
+- Windows x64 cross-compile support and matching CMake presets.
+- GitHub Actions CI/CD pipelines for Linux x64 builds and Windows cross-compile.
+- Clang-tidy static analysis, LLVM source-based code coverage, and Doxygen documentation targets.
+
+[Unreleased]: https://github.com/tcarter690/cpp-library-template/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/tcarter690/cpp-library-template/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/tcarter690/cpp-library-template/releases/tag/v1.0.0
