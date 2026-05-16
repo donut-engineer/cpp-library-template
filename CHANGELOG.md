@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `LICENSE` (MIT).
+- `CONTRIBUTING.md` with template-usage guide and upstream contribution workflow.
+- `SECURITY.md` with supported-versions policy and vulnerability reporting instructions.
+- `.github/PULL_REQUEST_TEMPLATE.md` with summary, change-type, testing, and checklist sections.
 
 ### Changed
 - Migrated from `cmake-utilities v1.1.0` to `cmake-library-support v2.1.3`; updated root `CMakeLists.txt`, `src/CMakeLists.txt`, `tests/CMakeLists.txt`, and `README.md` accordingly.
