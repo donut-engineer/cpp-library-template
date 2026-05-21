@@ -1,0 +1,50 @@
+---
+# C++17, Clang 18. Matches naming conventions in .clang-tidy and docs/standards.md.
+BasedOnStyle: LLVM
+Standard: c++17
+
+ColumnLimit: 80
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Access specifiers (public:/private:/protected:) flush with class body start.
+AccessModifierOffset: -4
+
+# Align parameters when breaking across lines.
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignOperands: Align
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+
+# Allow short constructs on one line.
+AllowShortBlocksOnASingleLine: Empty
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Inline
+AllowShortLoopsOnASingleLine: false
+
+# Break before braces: Attach (K&R style — matches existing source).
+BreakBeforeBraces: Attach
+
+# Include sorting.
+IncludeBlocks: Regroup
+SortIncludes: CaseSensitive
+
+# Pointer and reference alignment.
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Trailing commas in multi-line constructs.
+InsertTrailingCommas: None
+
+# Namespace indentation.
+NamespaceIndentation: None
+
+# Penalty tuning — prefer not breaking function calls.
+PenaltyBreakBeforeFirstCallParameter: 100
+PenaltyReturnTypeOnItsOwnLine: 200
