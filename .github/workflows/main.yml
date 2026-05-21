@@ -25,6 +25,11 @@ jobs:
   docs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
+    with:
+      deploy_pages: ${{ github.ref_type == 'tag' }}
+    permissions:
+      pages: write
+      id-token: write
     secrets: inherit
 
   release:

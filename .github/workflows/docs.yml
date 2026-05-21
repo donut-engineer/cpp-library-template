@@ -2,6 +2,11 @@ name: Documentation
 
 on:
   workflow_call:
+    inputs:
+      deploy_pages:
+        description: Deploy generated docs to GitHub Pages
+        type: boolean
+        default: false
 
 jobs:
   docs:
@@ -56,3 +61,27 @@ jobs:
           name: packages-docs
           path: my-library-docs.tar.gz
           if-no-files-found: error
+
+      - name: Upload GitHub Pages artifact
+        if: inputs.deploy_pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ github.workspace }}/install/linux-x64-release/share/doc/my-library
+
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-24.04
+    needs: docs
+    if: inputs.deploy_pages
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
