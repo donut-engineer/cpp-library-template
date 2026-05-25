@@ -9,7 +9,7 @@
       "installDir": "${sourceDir}/install/${presetName}"
     },
     {
-      "name": "linuxX64Base",
+      "name": "linux-x64-clang-base",
       "hidden": true,
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64Clang.cmake",
@@ -24,10 +24,10 @@
       }
     },
     {
-      "name": "linuxX64CrossArmBase",
+      "name": "linux-x64-cross-linux-arm64-clang-base",
       "hidden": true,
       "inherits": "base",
-      "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64CrossArmClang.cmake",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64CrossArm64Clang.cmake",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -39,7 +39,7 @@
       }
     },
     {
-      "name": "linuxX64CrossWindowsX64Base",
+      "name": "linux-x64-cross-windows-x64-clang-base",
       "hidden": true,
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64CrossWinClang.cmake",
@@ -54,49 +54,80 @@
       }
     },
     {
-      "name": "linux-x64-debug",
-      "displayName": "Linux x64 Debug",
-      "inherits": "linuxX64Base",
+      "name": "linux-x64-clang-debug",
+      "displayName": "Linux x64 Clang Debug",
+      "inherits": "linux-x64-clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
-      "name": "linux-x64-release",
-      "displayName": "Linux x64 Release",
-      "inherits": "linuxX64Base",
+      "name": "linux-x64-clang-release",
+      "displayName": "Linux x64 Clang Release",
+      "inherits": "linux-x64-clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
-      "name": "linux-x64-cross-arm-debug",
-      "displayName": "Linux x64 Cross-compile ARM Debug",
-      "inherits": "linuxX64CrossArmBase",
+      "name": "linux-x64-cross-linux-arm64-clang-debug",
+      "displayName": "Linux x64 Cross-compile Linux ARM64 Clang Debug",
+      "inherits": "linux-x64-cross-linux-arm64-clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
-      "name": "linux-x64-cross-arm-release",
-      "displayName": "Linux x64 Cross-compile ARM Release",
-      "inherits": "linuxX64CrossArmBase",
+      "name": "linux-x64-cross-linux-arm64-clang-release",
+      "displayName": "Linux x64 Cross-compile Linux ARM64 Clang Release",
+      "inherits": "linux-x64-cross-linux-arm64-clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
-      "name": "linux-x64-cross-windows-x64-debug",
-      "displayName": "Linux x64 Cross-compile Windows x64 Debug",
-      "inherits": "linuxX64CrossWindowsX64Base",
+      "name": "linux-x64-cross-windows-x64-clang-debug",
+      "displayName": "Linux x64 Cross-compile Windows x64 Clang Debug",
+      "inherits": "linux-x64-cross-windows-x64-clang-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
-      "name": "linux-x64-cross-windows-x64-release",
-      "displayName": "Linux x64 Cross-compile Windows x64 Release",
-      "inherits": "linuxX64CrossWindowsX64Base",
+      "name": "linux-x64-cross-windows-x64-clang-release",
+      "displayName": "Linux x64 Cross-compile Windows x64 Clang Release",
+      "inherits": "linux-x64-cross-windows-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-base",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64GCC.cmake",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "displayName": "Linux x64 GCC Debug",
+      "inherits": "linux-x64-gcc-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "displayName": "Linux x64 GCC Release",
+      "inherits": "linux-x64-gcc-base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -104,68 +135,88 @@
   ],
   "buildPresets": [
     {
-      "name": "linux-x64-debug",
-      "configurePreset": "linux-x64-debug"
+      "name": "linux-x64-clang-debug",
+      "configurePreset": "linux-x64-clang-debug"
     },
     {
-      "name": "linux-x64-release",
-      "configurePreset": "linux-x64-release"
+      "name": "linux-x64-clang-release",
+      "configurePreset": "linux-x64-clang-release"
     },
     {
-      "name": "linux-x64-cross-arm-debug",
-      "configurePreset": "linux-x64-cross-arm-debug"
+      "name": "linux-x64-cross-linux-arm64-clang-debug",
+      "configurePreset": "linux-x64-cross-linux-arm64-clang-debug"
     },
     {
-      "name": "linux-x64-cross-arm-release",
-      "configurePreset": "linux-x64-cross-arm-release"
+      "name": "linux-x64-cross-linux-arm64-clang-release",
+      "configurePreset": "linux-x64-cross-linux-arm64-clang-release"
     },
     {
-      "name": "linux-x64-cross-windows-x64-debug",
-      "configurePreset": "linux-x64-cross-windows-x64-debug"
+      "name": "linux-x64-cross-windows-x64-clang-debug",
+      "configurePreset": "linux-x64-cross-windows-x64-clang-debug"
     },
     {
-      "name": "linux-x64-cross-windows-x64-release",
-      "configurePreset": "linux-x64-cross-windows-x64-release"
+      "name": "linux-x64-cross-windows-x64-clang-release",
+      "configurePreset": "linux-x64-cross-windows-x64-clang-release"
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "configurePreset": "linux-x64-gcc-debug"
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "configurePreset": "linux-x64-gcc-release"
     }
   ],
   "packagePresets": [
     {
-      "name": "linux-x64-release",
-      "configurePreset": "linux-x64-release"
+      "name": "linux-x64-clang-release",
+      "configurePreset": "linux-x64-clang-release"
     },
     {
-      "name": "linux-x64-cross-arm-release",
-      "configurePreset": "linux-x64-cross-arm-release"
+      "name": "linux-x64-cross-linux-arm64-clang-release",
+      "configurePreset": "linux-x64-cross-linux-arm64-clang-release"
     },
     {
-      "name": "linux-x64-cross-windows-x64-release",
-      "configurePreset": "linux-x64-cross-windows-x64-release"
+      "name": "linux-x64-cross-windows-x64-clang-release",
+      "configurePreset": "linux-x64-cross-windows-x64-clang-release"
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "configurePreset": "linux-x64-gcc-release"
     }
   ],
   "testPresets": [
     {
-      "name": "linux-x64-debug",
-      "configurePreset": "linux-x64-debug"
+      "name": "linux-x64-clang-debug",
+      "configurePreset": "linux-x64-clang-debug"
     },
     {
-      "name": "linux-x64-release",
-      "configurePreset": "linux-x64-release"
+      "name": "linux-x64-clang-release",
+      "configurePreset": "linux-x64-clang-release"
     },
     {
-      "name": "linux-x64-cross-arm-debug",
-      "configurePreset": "linux-x64-cross-arm-debug"
+      "name": "linux-x64-cross-linux-arm64-clang-debug",
+      "configurePreset": "linux-x64-cross-linux-arm64-clang-debug"
     },
     {
-      "name": "linux-x64-cross-arm-release",
-      "configurePreset": "linux-x64-cross-arm-release"
+      "name": "linux-x64-cross-linux-arm64-clang-release",
+      "configurePreset": "linux-x64-cross-linux-arm64-clang-release"
     },
     {
-      "name": "linux-x64-cross-windows-x64-debug",
-      "configurePreset": "linux-x64-cross-windows-x64-debug"
+      "name": "linux-x64-cross-windows-x64-clang-debug",
+      "configurePreset": "linux-x64-cross-windows-x64-clang-debug"
     },
     {
-      "name": "linux-x64-cross-windows-x64-release",
-      "configurePreset": "linux-x64-cross-windows-x64-release"
+      "name": "linux-x64-cross-windows-x64-clang-release",
+      "configurePreset": "linux-x64-cross-windows-x64-clang-release"
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "configurePreset": "linux-x64-gcc-debug"
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "configurePreset": "linux-x64-gcc-release"
     }
   ]
 }

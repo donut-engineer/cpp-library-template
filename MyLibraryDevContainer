@@ -9,9 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ninja-build \
     clang-18 \
     lld-18 \
-    gcc-arm-linux-gnueabihf \
-    libc6-dev-armhf-cross \
-    libstdc++-13-dev-armhf-cross \
+    g++ \
+    gcc-aarch64-linux-gnu \
+    libc6-dev-arm64-cross \
+    libstdc++-13-dev-arm64-cross \
     gcc-mingw-w64-x86-64 \
     g++-mingw-w64-x86-64 \
     clang-format-18 \

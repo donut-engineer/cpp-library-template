@@ -99,7 +99,8 @@ library_install_rules(
 )
 
 include(package-rules)
+string(TOLOWER "${CMAKE_CXX_COMPILER_ID}" _compiler_tag)
 library_package_rules(
-    PACKAGE_NAME "my-library"
+    PACKAGE_NAME "my-library-${_compiler_tag}"
     DESCRIPTION "My Library C++ Library"
 )

@@ -47,7 +47,7 @@ podman run --rm \
   -v "$(pwd):/workspace:z" \
   --network=host \
   my-library-dev \
-  bash -c "cmake --preset linux-x64-debug && cmake --build --preset linux-x64-debug"
+  bash -c "cmake --preset linux-x64-clang-debug && cmake --build --preset linux-x64-clang-debug"
 ```
 
 > `--network=host` is required during the first configure run for each preset. CMake's FetchContent downloads GoogleTest from GitHub at configure time. Subsequent builds reuse the cached download in `build/<preset>/_deps/` and do not require network access.
@@ -60,23 +60,25 @@ Note: if you have previously built locally and then run cmake configure through 
 podman run --rm \
   -v "$(pwd):/workspace:z" \
   my-library-dev \
-  ctest --preset linux-x64-debug --output-on-failure
+  ctest --preset linux-x64-clang-debug --output-on-failure
 ```
 
-Replace `linux-x64-debug` with any supported Linux preset.
+Replace `linux-x64-clang-debug` with any supported Linux preset.
 
 ## Available Linux Presets
 
-| Preset | Description |
-|---|---|
-| `linux-x64-debug` | Linux x64 Debug |
-| `linux-x64-release` | Linux x64 Release |
-| `linux-x64-cross-arm-debug` | Linux x64 Cross-compile ARM Debug |
-| `linux-x64-cross-arm-release` | Linux x64 Cross-compile ARM Release |
-| `linux-x64-cross-windows-x64-debug` | Linux x64 Cross-compile Windows x64 Debug |
-| `linux-x64-cross-windows-x64-release` | Linux x64 Cross-compile Windows x64 Release |
+| Preset | Target platform | Arch | Compiler |
+|---|---|---|---|
+| `linux-x64-clang-debug` | Linux | x64 | Clang 18 |
+| `linux-x64-clang-release` | Linux | x64 | Clang 18 |
+| `linux-x64-gcc-debug` | Linux | x64 | GCC |
+| `linux-x64-gcc-release` | Linux | x64 | GCC |
+| `linux-x64-cross-linux-arm64-clang-debug` | Linux | ARM64 | Clang 18 |
+| `linux-x64-cross-linux-arm64-clang-release` | Linux | ARM64 | Clang 18 |
+| `linux-x64-cross-windows-x64-clang-debug` | Windows | x64 | Clang 18 |
+| `linux-x64-cross-windows-x64-clang-release` | Windows | x64 | Clang 18 |
 
-> ARM cross-compile presets produce binaries for ARM and cannot be executed on an x64 host. Use these presets for build verification only.
+> ARM64 cross-compile presets produce binaries for ARM64 and cannot be executed on an x64 host. Use these presets for build verification only.
 
 > Windows x64 cross-compile presets produce Windows executables (`.exe` / `.dll`) and cannot be executed on a Linux host. Use these presets for build verification only.
 
