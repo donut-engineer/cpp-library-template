@@ -2,7 +2,7 @@
 # Clang 18. Matches naming conventions in .clang-tidy and docs/standards.md.
 BasedOnStyle: LLVM
 
-ColumnLimit: 80
+ColumnLimit: 100
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
