@@ -18,21 +18,21 @@ These provide the MinGW headers, CRT, and libstdc++ at `/usr/x86_64-w64-mingw32/
 
 | Preset | Build type |
 |---|---|
-| `linux-x64-cross-windows-x64-debug` | Debug |
-| `linux-x64-cross-windows-x64-release` | Release |
+| `linux-x64-cross-windows-x64-clang-debug` | Debug |
+| `linux-x64-cross-windows-x64-clang-release` | Release |
 
 ## Build Quickstart
 
 ```bash
 # Configure
-cmake --preset linux-x64-cross-windows-x64-debug
+cmake --preset linux-x64-cross-windows-x64-clang-debug
 
 # Build
-cmake --build --preset linux-x64-cross-windows-x64-debug
+cmake --build --preset linux-x64-cross-windows-x64-clang-debug
 
 # Package (release only)
-cmake --preset linux-x64-cross-windows-x64-release
-cpack --preset linux-x64-cross-windows-x64-release
+cmake --preset linux-x64-cross-windows-x64-clang-release
+cpack --preset linux-x64-cross-windows-x64-clang-release
 ```
 
 Cross-compiled Windows binaries (`.exe`, `.dll`) cannot be executed on a Linux host. Use these presets for build and package verification only.
