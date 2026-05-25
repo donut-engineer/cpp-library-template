@@ -25,10 +25,10 @@ jobs:
             run_tests: true
             package: true
             package_ext: tar.gz
-          - preset: linux-x64-cross-arm64-clang-debug
+          - preset: linux-x64-cross-linux-arm64-clang-debug
             run_tests: false
             package: false
-          - preset: linux-x64-cross-arm64-clang-release
+          - preset: linux-x64-cross-linux-arm64-clang-release
             run_tests: false
             package: true
             package_ext: tar.gz
