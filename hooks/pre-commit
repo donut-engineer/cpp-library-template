@@ -20,18 +20,7 @@ if [ -z "$clang_format" ]; then
   exit 0
 fi
 
-failed=()
 for f in $files; do
-  if ! "$clang_format" --dry-run --Werror "$f" 2>/dev/null; then
-    failed+=("$f")
-  fi
+  "$clang_format" -i "$f"
+  git add "$f"
 done
-
-if [ ${#failed[@]} -gt 0 ]; then
-  echo "pre-commit: clang-format violations in:"
-  for f in "${failed[@]}"; do
-    echo "  $f"
-  done
-  echo "Run: $clang_format -i ${failed[*]}"
-  exit 1
-fi

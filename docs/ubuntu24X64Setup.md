@@ -37,7 +37,7 @@ Install the repository's git hooks to catch formatting issues before committing:
 bash hooks/install.sh
 ```
 
-The pre-commit hook checks staged `.cpp` and `.hpp` files against `.clang-format` and prints the fix command if any file fails.
+The pre-commit hook automatically formats staged `.cpp` and `.hpp` files against `.clang-format` and re-stages them before each commit.
 
 ## Verify Installation
 
