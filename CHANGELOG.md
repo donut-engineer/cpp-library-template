@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows cross-compile documentation rewritten in `docs/windowsCrossCompileSetup.md`; stale `docs/windows11X64Setup.md` removed.
 
 ### Fixed
+- Docs workflow updated to use renamed `linux-x64-clang-release` preset.
 - Windows CI workflow now expects `.zip` package artifact instead of `.tar.gz`.
 - `version.hpp.in` moved out of `include/` so the template is not installed as a public header; generated `include/myLibrary/version.hpp` is now git-ignored.
 
