@@ -2,4 +2,4 @@
 
 This project follows the [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-To report an issue, contact the maintainer at tdcarter427@gmail.com.
+To report an issue, contact the maintainer at donutengineer7@gmail.com.
