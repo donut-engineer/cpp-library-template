@@ -44,6 +44,3 @@ InsertTrailingCommas: None
 # Namespace indentation.
 NamespaceIndentation: None
 
-# Penalty tuning — prefer not breaking function calls.
-PenaltyBreakBeforeFirstCallParameter: 100
-PenaltyReturnTypeOnItsOwnLine: 200
