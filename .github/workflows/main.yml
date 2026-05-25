@@ -26,7 +26,7 @@ jobs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
     with:
-      deploy_pages: ${{ github.ref_type == 'tag' }}
+      deploy_pages: ${{ github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release' }}
     permissions:
       contents: read
       pages: write
