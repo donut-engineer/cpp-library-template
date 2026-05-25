@@ -14,6 +14,16 @@ sudo apt install -y podman
 
 No other host-side build tools are required. All build dependencies are installed inside the container image.
 
+## Git Hooks
+
+Install the repository's git hooks to catch formatting issues before committing:
+
+```bash
+bash hooks/install.sh
+```
+
+The pre-commit hook checks staged `.cpp` and `.hpp` files against `.clang-format` and prints the fix command if any file fails. `clang-format` does not need to be installed on the host — the hook skips the check if no `clang-format` binary is found.
+
 ## Building the Container Image
 
 From the repository root:

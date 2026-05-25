@@ -1,0 +1,37 @@
+#!/bin/bash
+# Checks that all staged C++ files conform to .clang-format before committing.
+
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(cpp|hpp)$')
+
+if [ -z "$files" ]; then
+  exit 0
+fi
+
+clang_format=""
+for candidate in clang-format-18 clang-format; do
+  if command -v "$candidate" &>/dev/null; then
+    clang_format="$candidate"
+    break
+  fi
+done
+
+if [ -z "$clang_format" ]; then
+  echo "pre-commit: no clang-format found, skipping format check."
+  exit 0
+fi
+
+failed=()
+for f in $files; do
+  if ! "$clang_format" --dry-run --Werror "$f" 2>/dev/null; then
+    failed+=("$f")
+  fi
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "pre-commit: clang-format violations in:"
+  for f in "${failed[@]}"; do
+    echo "  $f"
+  done
+  echo "Run: $clang_format -i ${failed[*]}"
+  exit 1
+fi
