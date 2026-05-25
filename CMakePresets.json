@@ -100,6 +100,37 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "linuxX64GCCBase",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/linuxX64GCC.cmake",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "displayName": "Linux x64 GCC Debug",
+      "inherits": "linuxX64GCCBase",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "displayName": "Linux x64 GCC Release",
+      "inherits": "linuxX64GCCBase",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -126,6 +157,14 @@
     {
       "name": "linux-x64-cross-windows-x64-release",
       "configurePreset": "linux-x64-cross-windows-x64-release"
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "configurePreset": "linux-x64-gcc-debug"
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "configurePreset": "linux-x64-gcc-release"
     }
   ],
   "packagePresets": [
@@ -166,6 +205,14 @@
     {
       "name": "linux-x64-cross-windows-x64-release",
       "configurePreset": "linux-x64-cross-windows-x64-release"
+    },
+    {
+      "name": "linux-x64-gcc-debug",
+      "configurePreset": "linux-x64-gcc-debug"
+    },
+    {
+      "name": "linux-x64-gcc-release",
+      "configurePreset": "linux-x64-gcc-release"
     }
   ]
 }
