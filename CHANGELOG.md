@@ -8,12 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- GCC compiler support with `linux-x64-gcc-debug` and `linux-x64-gcc-release` presets; both run tests and coverage.
+- LLVM source-based code coverage target (`cmake --build . --target coverage`) for Clang builds; gcovr-based coverage for GCC builds.
+- GCC release packages produced separately from Clang; package names include a compiler tag (`my-library-clang-*` / `my-library-gnu-*`) to prevent filename collisions.
 - `LICENSE` (MIT).
 - `CONTRIBUTING.md` with template-usage guide and upstream contribution workflow.
 - `SECURITY.md` with supported-versions policy and vulnerability reporting instructions.
 - `.github/PULL_REQUEST_TEMPLATE.md` with summary, change-type, testing, and checklist sections.
 
 ### Changed
+- ARM cross-compile target upgraded from 32-bit (`arm-linux-gnueabihf`) to 64-bit (`aarch64-linux-gnu`); devcontainer packages updated accordingly.
+- All CMake preset names standardised to kebab-case with explicit compiler tags (e.g. `linux-x64-clang-debug`, `linux-x64-cross-linux-arm64-clang-release`).
 - Migrated from `cmake-utilities v1.1.0` to `cmake-library-support v2.1.3`; updated root `CMakeLists.txt`, `src/CMakeLists.txt`, `tests/CMakeLists.txt`, and `README.md` accordingly.
 - Updated `cmake-library-support` dependency from `v2.1.3` to `v2.2.0`.
 - Windows cross-compile documentation rewritten in `docs/windowsCrossCompileSetup.md`; stale `docs/windows11X64Setup.md` removed.
