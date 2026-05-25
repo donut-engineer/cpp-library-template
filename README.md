@@ -48,44 +48,53 @@ This template uses [cmake-library-support](https://github.com/donut-engineer/cma
 
 ## Build System
 
-Requires **CMake 3.25+**, **Clang 18**, and **Ninja**.
+Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 
 ### Available Presets
 
-| Preset | Platform | Arch | Build type |
-|---|---|---|---|
-| `linux-x64-debug` | Linux | x64 | Debug |
-| `linux-x64-release` | Linux | x64 | Release |
-| `linux-x64-cross-arm-debug` | Linux | ARM | Debug |
-| `linux-x64-cross-arm-release` | Linux | ARM | Release |
-| `linux-x64-cross-windows-x64-debug` | Windows | x64 | Debug |
-| `linux-x64-cross-windows-x64-release` | Windows | x64 | Release |
+| Preset | Target platform | Arch | Compiler | Build type |
+|---|---|---|---|---|
+| `linux-x64-clang-debug` | Linux | x64 | Clang 18 | Debug |
+| `linux-x64-clang-release` | Linux | x64 | Clang 18 | Release |
+| `linux-x64-gcc-debug` | Linux | x64 | GCC | Debug |
+| `linux-x64-gcc-release` | Linux | x64 | GCC | Release |
+| `linux-x64-cross-linux-arm64-clang-debug` | Linux | ARM64 | Clang 18 | Debug |
+| `linux-x64-cross-linux-arm64-clang-release` | Linux | ARM64 | Clang 18 | Release |
+| `linux-x64-cross-windows-x64-clang-debug` | Windows | x64 | Clang 18 | Debug |
+| `linux-x64-cross-windows-x64-clang-release` | Windows | x64 | Clang 18 | Release |
 
 ### Common Commands
 
 ```bash
 # Configure
-cmake --preset linux-x64-debug
+cmake --preset linux-x64-clang-debug
 
 # Build
-cmake --build --preset linux-x64-debug --parallel $(nproc)
+cmake --build --preset linux-x64-clang-debug --parallel $(nproc)
 
 # Test
-ctest --preset linux-x64-debug --output-on-failure
+ctest --preset linux-x64-clang-debug --output-on-failure
 
-# Coverage (requires llvm-18)
-cmake --preset linux-x64-debug -DENABLE_COVERAGE=ON
-cmake --build --preset linux-x64-debug --target coverage --parallel $(nproc)
+# Coverage — Clang (requires llvm-18)
+cmake --preset linux-x64-clang-debug -DENABLE_COVERAGE=ON
+cmake --build --preset linux-x64-clang-debug --target coverage --parallel $(nproc)
+
+# Coverage — GCC (requires gcovr)
+cmake --preset linux-x64-gcc-debug -DENABLE_COVERAGE=ON
+cmake --build --preset linux-x64-gcc-debug --target coverage --parallel $(nproc)
 
 # Install
-cmake --install build/linux-x64-debug
+cmake --install build/linux-x64-clang-debug
 
-# Package (release preset only)
-cmake --preset linux-x64-release
-cpack --preset linux-x64-release
+# Package (release presets only; filename includes compiler tag)
+cmake --preset linux-x64-clang-release
+cpack --preset linux-x64-clang-release   # → my-library-clang-<version>-Linux-x86_64.tar.gz
+
+cmake --preset linux-x64-gcc-release
+cpack --preset linux-x64-gcc-release     # → my-library-gnu-<version>-Linux-x86_64.tar.gz
 
 # Documentation (requires doxygen)
-cmake --build build/linux-x64-release --target Docs
+cmake --build build/linux-x64-clang-release --target Docs
 ```
 
 ### CMake Options
@@ -95,7 +104,7 @@ cmake --build build/linux-x64-release --target Docs
 | `BUILD_TESTING` | `ON` | Build unit tests |
 | `BUILD_EXAMPLES` | `OFF` | Build example programs |
 | `BUILD_DOCS` | `ON` | Generate Doxygen documentation |
-| `ENABLE_COVERAGE` | `OFF` | Instrument for LLVM coverage (100% required) |
+| `ENABLE_COVERAGE` | `OFF` | Instrument for code coverage (Clang: LLVM; GCC: gcovr) |
 
 ---
 
