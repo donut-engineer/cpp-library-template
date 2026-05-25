@@ -1,0 +1,22 @@
+name: Format Check
+
+on:
+  workflow_call:
+
+jobs:
+  clang-format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format-18
+        run: sudo apt-get install -y --no-install-recommends clang-format-18
+
+      - name: Check formatting
+        run: |
+          find include src tests examples -name '*.cpp' -o -name '*.hpp' | \
+            xargs clang-format-18 --dry-run --Werror

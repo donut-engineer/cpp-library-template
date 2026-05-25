@@ -13,6 +13,9 @@ jobs:
   build-image:
     uses: ./.github/workflows/build-image.yml
 
+  format:
+    uses: ./.github/workflows/format.yml
+
   linux-ubuntu-24-x64:
     needs: build-image
     uses: ./.github/workflows/linux-ubuntu-24-x64.yml
