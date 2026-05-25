@@ -10,7 +10,19 @@ A fully scaffolded C++ library template with CMake presets, static analysis, cod
 
 ## Using This Template
 
-To start a new library, copy this repo and do a find-and-replace across all files:
+Run the customize script to rename all placeholders in one step:
+
+```sh
+python3 scripts/customize.py --name yourLibraryName --username your-github-username --tagline "Your tagline."
+```
+
+Then replace `assets/donut-engineer-icon.png` with your own logo.
+
+A `--dry-run` flag is available to preview changes before applying them. Pass `--repo-name` if your GitHub repo name differs from the library name.
+
+---
+
+Alternatively, do a manual find-and-replace across all files:
 
 | Find | Replace with | Used for |
 |---|---|---|

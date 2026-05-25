@@ -62,11 +62,19 @@ jobs:
           path: my-library-docs.tar.gz
           if-no-files-found: error
 
+      - name: Stage GitHub Pages artifact
+        if: inputs.deploy_pages
+        run: |
+          mkdir -p "${{ github.workspace }}/_staging/api"
+          cp "${{ github.workspace }}/index.html" "${{ github.workspace }}/_staging/index.html"
+          cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library/." \
+            "${{ github.workspace }}/_staging/api/"
+
       - name: Upload GitHub Pages artifact
         if: inputs.deploy_pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library
+          path: ${{ github.workspace }}/_staging
 
   deploy:
     name: Deploy to GitHub Pages
