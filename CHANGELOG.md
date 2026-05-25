@@ -36,6 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI/CD pipelines for Linux x64 builds and Windows cross-compile.
 - Clang-tidy static analysis, LLVM source-based code coverage, and Doxygen documentation targets.
 
-[Unreleased]: https://github.com/tcarter690/cpp-library-template/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/tcarter690/cpp-library-template/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/tcarter690/cpp-library-template/releases/tag/v1.0.0
+[Unreleased]: https://github.com/donut-engineer/cpp-library-template/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/donut-engineer/cpp-library-template/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/donut-engineer/cpp-library-template/releases/tag/v1.0.0
