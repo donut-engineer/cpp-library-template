@@ -1,0 +1,31 @@
+name: Format Check
+
+on:
+  workflow_call:
+
+jobs:
+  clang-format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore container image cache
+        uses: actions/cache/restore@v4
+        with:
+          path: my-library-devcontainer.tar
+          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          fail-on-cache-miss: true
+
+      - name: Load container image
+        run: podman load -i my-library-devcontainer.tar
+
+      - name: Check formatting
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            bash -c "find include src tests examples -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror"

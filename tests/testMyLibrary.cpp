@@ -1,4 +1,5 @@
 #include "myLibrary/myLibrary.hpp"
+
 #include <gtest/gtest.h>
 
 namespace myLibrary {

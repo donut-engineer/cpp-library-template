@@ -8,7 +8,7 @@ Install the following packages:
 
 ```bash
 sudo apt update
-sudo apt install -y git cmake ninja-build clang-18 lld-18
+sudo apt install -y git cmake ninja-build clang-18 lld-18 clang-format-18
 ```
 
 Ubuntu 24.04 ships CMake 3.28 and Clang 18 in the default repositories — no additional PPAs are required.
@@ -28,6 +28,16 @@ Only needed for the `linux-x64-cross-windows-x64-*` presets:
 ```bash
 sudo apt install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
 ```
+
+## Git Hooks
+
+Install the repository's git hooks to catch formatting issues before committing:
+
+```bash
+bash hooks/install.sh
+```
+
+The pre-commit hook automatically formats staged `.cpp` and `.hpp` files against `.clang-format` and re-stages them before each commit.
 
 ## Verify Installation
 
