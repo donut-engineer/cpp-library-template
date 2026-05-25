@@ -1,5 +1,9 @@
 # cpp-library-template
 
+![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/linux-ubuntu-24-x64.yml/badge.svg?branch=develop)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-github--pages-blue)](https://donut-engineer.github.io/cpp-library-template/)
+
 A fully scaffolded C++ library template with CMake presets, static analysis, code coverage, unit testing, Doxygen documentation, and GitHub Actions CI/CD.
 
 ---
