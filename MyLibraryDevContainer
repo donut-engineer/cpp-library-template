@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     llvm-18-dev \
     llvm-18-runtime \
     libclang-rt-18-dev \
+    gcovr \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
