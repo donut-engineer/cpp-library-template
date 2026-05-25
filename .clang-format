@@ -1,7 +1,6 @@
 ---
-# C++17, Clang 18. Matches naming conventions in .clang-tidy and docs/standards.md.
+# Clang 18. Matches naming conventions in .clang-tidy and docs/standards.md.
 BasedOnStyle: LLVM
-Standard: c++17
 
 ColumnLimit: 80
 IndentWidth: 4
