@@ -70,6 +70,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 """
 
+# Template-marketing prose rewritten to describe a real library instead of the
+# template. Each OLD string is free of placeholder tokens, so it still matches
+# verbatim after the substitution pass has run.
+README_INTRO_OLD = (
+    "A fully scaffolded C++ library template with CMake presets, static analysis, "
+    "code coverage, unit testing, Doxygen documentation, and GitHub Actions CI/CD."
+)
+README_INTRO_NEW = (
+    "A C++ library with CMake presets, static analysis, code coverage, unit "
+    "testing, Doxygen documentation, and GitHub Actions CI/CD."
+)
+
+INDEX_META_OLD = (
+    "A GitHub template repository that eliminates C++ library boilerplate — "
+    "CMake, CI/CD, testing, coverage, and documentation pre-configured so you "
+    "can start writing library code immediately."
+)
+INDEX_META_NEW = (
+    "A C++ library with CMake, CI/CD, testing, coverage, and documentation."
+)
+
+INDEX_PROJECT_PAGE_OLD = (
+    "<p>This template ships with a GitHub Pages landing page. Run "
+    "<code>scripts/customize.py</code> once to personalize it, then every "
+    "release automatically deploys your project page alongside the API docs.</p>"
+)
+INDEX_PROJECT_PAGE_NEW = (
+    "<p>A GitHub Pages landing page deploys automatically alongside the API "
+    "docs on every release.</p>"
+)
+
 
 def to_kebab(camel: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "-", camel).lower()
@@ -150,7 +181,35 @@ def do_renames(root: Path, camel, kebab, pascal, dry_run: bool):
                 old_path.rename(new_path)
 
 
-def cleanup_template_artifacts(root: Path, dry_run: bool):
+def _remove_html_section(html: str, heading: str):
+    marker = f"<h2>{heading}</h2>"
+    hpos = html.find(marker)
+    if hpos == -1:
+        return html, False
+    open_pos = html.rfind("<section>", 0, hpos)
+    close_pos = html.find("</section>", hpos)
+    if open_pos == -1 or close_pos == -1:
+        return html, False
+    start = html.rfind("\n", 0, open_pos) + 1   # include the section's indentation
+    end = close_pos + len("</section>")
+    while end < len(html) and html[end] == "\n":  # drop trailing blank line(s)
+        end += 1
+    return html[:start] + html[end:], True
+
+
+def _replace_html_section_body(html: str, heading: str, inner: str):
+    marker = f"<h2>{heading}</h2>"
+    hpos = html.find(marker)
+    if hpos == -1:
+        return html, False
+    body_start = hpos + len(marker)
+    end = html.find("</section>", body_start)
+    if end == -1:
+        return html, False
+    return html[:body_start] + inner + html[end:], True
+
+
+def cleanup_template_artifacts(root: Path, pascal: str, dry_run: bool):
     # Remove the verify-customization workflow and its job in main.yml.
     workflow = root / VERIFY_WORKFLOW
     if workflow.exists():
@@ -167,7 +226,8 @@ def cleanup_template_artifacts(root: Path, dry_run: bool):
                 main_yml.write_text(text.replace(VERIFY_JOB_BLOCK, ""), encoding="utf-8")
 
     # Drop the template-usage section from the README (matched by heading so it
-    # is robust to the placeholder substitutions already applied above).
+    # is robust to the placeholder substitutions already applied above), and
+    # rewrite the template-marketing intro to describe a plain library.
     readme = root / "README.md"
     if readme.exists():
         text = readme.read_text(encoding="utf-8")
@@ -175,8 +235,16 @@ def cleanup_template_artifacts(root: Path, dry_run: bool):
         nxt = text.find("\n## ", start + 1) if start != -1 else -1
         if start != -1 and nxt != -1:
             print("  edit:   README.md (drop 'Using This Template' section)")
-            if not dry_run:
-                readme.write_text(text[:start] + text[nxt + 1:], encoding="utf-8")
+            text = text[:start] + text[nxt + 1:]
+        if README_INTRO_OLD in text:
+            print("  edit:   README.md (rewrite intro line)")
+            text = text.replace(README_INTRO_OLD, README_INTRO_NEW)
+        text = text.replace(
+            "This template uses [cmake-library-support]",
+            "This project uses [cmake-library-support]",
+        )
+        if not dry_run:
+            readme.write_text(text, encoding="utf-8")
 
     # Reset the changelog so the new project starts from a clean history.
     changelog = root / "CHANGELOG.md"
@@ -184,6 +252,36 @@ def cleanup_template_artifacts(root: Path, dry_run: bool):
         print("  reset:  CHANGELOG.md")
         if not dry_run:
             changelog.write_text(FRESH_CHANGELOG, encoding="utf-8")
+
+    # De-templatize the GitHub Pages landing page: rewrite the marketing prose,
+    # drop the template Quick Start instructions, and turn the hero into a
+    # placeholder describing the new library.
+    index_html = root / "index.html"
+    if index_html.exists():
+        html = index_html.read_text(encoding="utf-8")
+        about = (
+            f"\n      <p>\n"
+            f"        {pascal} is a C++ library with cross-platform CMake presets, "
+            f"clang-tidy static analysis, enforced code coverage, unit testing, and "
+            f"automated API documentation already configured. Replace this section "
+            f"with a description of what the library does and why someone would use "
+            f"it.\n      </p>\n    "
+        )
+        html, did_about = _replace_html_section_body(html, "What is this?", about)
+        html, did_quick = _remove_html_section(html, "Quick Start")
+        replaced = []
+        for old, new in (
+            (INDEX_META_OLD, INDEX_META_NEW),
+            ("<h2>What you get</h2>", "<h2>Features</h2>"),
+            (INDEX_PROJECT_PAGE_OLD, INDEX_PROJECT_PAGE_NEW),
+        ):
+            if old in html:
+                html = html.replace(old, new)
+                replaced.append(True)
+        if did_about or did_quick or replaced:
+            print("  edit:   index.html (rewrite landing-page prose)")
+            if not dry_run:
+                index_html.write_text(html, encoding="utf-8")
 
 
 def main():
@@ -237,7 +335,7 @@ def main():
     do_renames(root, camel, kebab, pascal, args.dry_run)
 
     print(f"\n{'[DRY RUN] ' if args.dry_run else ''}Removing template-only artifacts...")
-    cleanup_template_artifacts(root, args.dry_run)
+    cleanup_template_artifacts(root, pascal, args.dry_run)
 
     print("\n⚠  Remember to replace assets/donut-engineer-icon.png with your own icon.")
     print("Done.\n")
