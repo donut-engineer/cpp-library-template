@@ -17,6 +17,10 @@ jobs:
     needs: build-image
     uses: ./.github/workflows/format.yml
 
+  verify-customization:
+    needs: build-image
+    uses: ./.github/workflows/verify-customization.yml
+
   linux-ubuntu-24-x64:
     needs: build-image
     uses: ./.github/workflows/linux-ubuntu-24-x64.yml

@@ -1,0 +1,89 @@
+name: Verify Customization
+
+on:
+  workflow_call:
+
+jobs:
+  verify:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        preset:
+          - linux-x64-clang-debug
+          - linux-x64-gcc-debug
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore container image cache
+        uses: actions/cache/restore@v4
+        with:
+          path: my-library-devcontainer.tar
+          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          fail-on-cache-miss: true
+
+      - name: Load container image
+        run: podman load -i my-library-devcontainer.tar
+
+      # Runs on the host runner (python3 is preinstalled); --yes makes it
+      # non-interactive. After this step the working tree is renamed in place.
+      - name: Run customization script
+        run: |
+          python3 scripts/customize.py \
+            --name verifyLib \
+            --username ci-bot \
+            --tagline "CI verification build." \
+            --yes
+
+      - name: Assert no placeholder tokens remain
+        run: |
+          pattern='myLibrary|my-library|MyLibrary|MY_LIBRARY_'
+          # scripts/ keeps the placeholders by design; assets/ keeps the icon
+          # filename (a documented manual step); build/install are generated.
+          content_hits=$(grep -rIn \
+            --exclude-dir=.git --exclude-dir=scripts --exclude-dir=assets \
+            --exclude-dir=build --exclude-dir=install \
+            -E "$pattern" . || true)
+          path_hits=$(find . \
+            -path ./.git -prune -o -path ./scripts -prune -o \
+            -path ./assets -prune -o -path ./build -prune -o \
+            -path ./install -prune -o -type f -print | grep -E "$pattern" || true)
+          if [ -n "$content_hits" ] || [ -n "$path_hits" ]; then
+            echo "::error::Customization left placeholder tokens behind."
+            [ -n "$content_hits" ] && { echo '--- file contents ---'; echo "$content_hits"; }
+            [ -n "$path_hits" ] && { echo '--- file paths ---'; echo "$path_hits"; }
+            exit 1
+          fi
+          echo "OK: no placeholder tokens remain."
+
+      - name: Restore dependency cache
+        uses: actions/cache@v4
+        with:
+          path: build/${{ matrix.preset }}/_deps
+          key: deps-verify-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('tests/CMakeLists.txt') }}
+
+      - name: Configure renamed project (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON
+
+      - name: Build renamed project (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
+
+      - name: Test renamed project (${{ matrix.preset }})
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            my-library-devcontainer:ci \
+            ctest --preset ${{ matrix.preset }} --output-on-failure
