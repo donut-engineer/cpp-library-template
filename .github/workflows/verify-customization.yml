@@ -28,7 +28,12 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Load container image
-        run: podman load -i my-library-devcontainer.tar
+        run: |
+          podman load -i my-library-devcontainer.tar
+          # The cached tarball sits in the workspace and its filename contains
+          # a placeholder token; drop it so the scan and the customization
+          # script only operate on template files.
+          rm -f my-library-devcontainer.tar
 
       # Runs on the host runner (python3 is preinstalled); --yes makes it
       # non-interactive. After this step the working tree is renamed in place.
