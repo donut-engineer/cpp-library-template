@@ -52,6 +52,49 @@ Three build targets are provided out of the box:
 
 ---
 
+## Consuming the Library
+
+After installing (`cmake --install <build-dir>`), the package exports a CMake
+config so downstream projects can pull it in with `find_package`:
+
+```cmake
+find_package(my-library CONFIG REQUIRED)
+
+# Pick the target that matches how you want to link:
+target_link_libraries(yourApp PRIVATE my-library::myLibrary)          # static
+# target_link_libraries(yourApp PRIVATE my-library::myLibraryShared)    # shared
+# target_link_libraries(yourApp PRIVATE my-library::myLibraryInterface) # header-only
+```
+
+Or build it from source alongside your project with `FetchContent` — no install
+step required. Note that `FetchContent` exposes the **unnamespaced** target
+names (`myLibrary`, `myLibraryShared`, `myLibraryInterface`):
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(my-library
+    GIT_REPOSITORY https://github.com/donut-engineer/cpp-library-template.git
+    GIT_TAG v1.0.1
+)
+FetchContent_MakeAvailable(my-library)
+
+target_link_libraries(yourApp PRIVATE myLibrary)
+```
+
+Then include the public header and use the API:
+
+```cpp
+#include "myLibrary/myLibrary.hpp"
+
+int main() {
+    myLibrary::MyLibrary lib;
+}
+```
+
+See [`examples/example.cpp`](examples/example.cpp) for a runnable version.
+
+---
+
 ## Dependencies
 
 This template uses [cmake-library-support](https://github.com/donut-engineer/cmake-library-support) via FetchContent.
