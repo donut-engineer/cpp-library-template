@@ -7,6 +7,7 @@ Usage:
 Optional:
     --repo-name my-custom-repo   Override the GitHub repo name (defaults to kebab form of --name)
     --dry-run                    Print what would change without modifying any files
+    --yes, -y                    Skip the confirmation prompt (for non-interactive use)
 """
 
 import argparse
@@ -25,13 +26,23 @@ PLACEHOLDER_REPO    = "cpp-library-template"
 PLACEHOLDER_USER    = "donut-engineer"
 PLACEHOLDER_TAGLINE = "Turn days of setup into hours."
 
+# Upstream references that happen to contain a placeholder (the template
+# author's username) but point at a real external dependency, not the user's
+# own repo. These are masked before substitution and restored afterwards so the
+# generic username replacement leaves them untouched.
+PROTECTED = [
+    "donut-engineer/cmake-library-support",
+]
+
 RENAMES = [
     # (old relative path pattern, new name template)
-    ("MyLibraryDevContainer",          "{pascal}DevContainer"),
-    ("include/myLibrary",              "include/{camel}"),
-    ("src/myLibrary.cpp",              "src/{camel}.cpp"),
-    ("tests/testMyLibrary.cpp",        "tests/test{pascal}.cpp"),
-    ("cmake/my-library-config.cmake.in", "cmake/{kebab}-config.cmake.in"),
+    # The header rename must precede the directory rename so the file is moved
+    # while include/myLibrary still exists; it then travels with the renamed dir.
+    ("MyLibraryDevContainer",            "{pascal}DevContainer"),
+    ("include/myLibrary/myLibrary.hpp",  "include/myLibrary/{camel}.hpp"),
+    ("include/myLibrary",                "include/{camel}"),
+    ("src/myLibrary.cpp",                "src/{camel}.cpp"),
+    ("tests/testMyLibrary.cpp",          "tests/test{pascal}.cpp"),
 ]
 
 
@@ -81,8 +92,12 @@ def process_file(path: Path, subs: list, dry_run: bool) -> bool:
         return False
     original = path.read_text(encoding="utf-8")
     updated = original
+    for i, token in enumerate(PROTECTED):
+        updated = updated.replace(token, f"\x00PROTECTED{i}\x00")
     for old, new in subs:
         updated = updated.replace(old, new)
+    for i, token in enumerate(PROTECTED):
+        updated = updated.replace(f"\x00PROTECTED{i}\x00", token)
     if updated != original:
         if not dry_run:
             path.write_text(updated, encoding="utf-8")
@@ -117,6 +132,7 @@ def main():
     parser.add_argument("--tagline",   default="",    help="Landing page tagline (optional)")
     parser.add_argument("--repo-name", default="",    help="GitHub repo name if different from kebab library name")
     parser.add_argument("--dry-run",   action="store_true", help="Show changes without writing files")
+    parser.add_argument("--yes", "-y", action="store_true", help="Skip the confirmation prompt (non-interactive)")
     args = parser.parse_args()
 
     validate_camel(args.name)
@@ -135,7 +151,7 @@ def main():
     for old, new in subs:
         print(f"  {old:<30} {new}")
 
-    if not args.dry_run:
+    if not args.dry_run and not args.yes:
         answer = input("\nProceed? [y/N] ").strip().lower()
         if answer != "y":
             print("Aborted.")
