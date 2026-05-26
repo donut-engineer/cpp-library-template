@@ -8,23 +8,23 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
     nav.container-fluid {
-      background-color: #C4687E;
+      background-color: #f5c6d0;
     }
     nav.container-fluid a,
     nav.container-fluid strong {
-      color: #fff;
+      color: #333;
     }
     nav.container-fluid a.nav-button {
       display: inline-block;
       padding: 0.3rem 0.9rem;
-      border: 1px solid rgba(255,255,255,0.6);
+      border: 1px solid rgba(0,0,0,0.3);
       border-radius: var(--pico-border-radius);
-      color: #fff;
+      color: #333;
       text-decoration: none;
     }
     nav.container-fluid a.nav-button:hover {
-      background: rgba(255,255,255,0.15);
-      border-color: #fff;
+      background: rgba(0,0,0,0.08);
+      border-color: rgba(0,0,0,0.5);
     }
     nav.container-fluid { padding-top: 0.5rem; padding-bottom: 0.5rem; }
     nav.container-fluid ul { margin-bottom: 0; }
@@ -120,7 +120,11 @@
         </article>
         <article>
           <h3>Automated API Documentation</h3>
-          <p>Doxygen generates HTML API docs on every release. A GitHub Actions workflow deploys them to GitHub Pages automatically — no manual steps needed.</p>
+          <p>Doxygen generates HTML API docs on every release. A GitHub Actions workflow deploys them to GitHub Pages automatically — the <a href="api/">API Docs</a> link above is active once the first release has been tagged.</p>
+        </article>
+        <article>
+          <h3>Ready-to-Use Project Page</h3>
+          <p>This template ships with a GitHub Pages landing page. Run <code>scripts/customize.py</code> once to personalize it, then every release automatically deploys your project page alongside the API docs.</p>
         </article>
         <article>
           <h3>Containerized CI/CD</h3>
