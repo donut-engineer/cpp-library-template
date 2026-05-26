@@ -45,6 +45,31 @@ RENAMES = [
     ("tests/testMyLibrary.cpp",          "tests/test{pascal}.cpp"),
 ]
 
+# Template-only scaffolding stripped from a generated library. These exist to
+# develop/validate the template itself and are noise in a real project.
+VERIFY_WORKFLOW = ".github/workflows/verify-customization.yml"
+MAIN_WORKFLOW   = ".github/workflows/main.yml"
+
+# The verify-customization job block in main.yml (removed wholesale, including
+# the trailing blank line so the surrounding jobs stay separated by one line).
+VERIFY_JOB_BLOCK = (
+    "  verify-customization:\n"
+    "    needs: build-image\n"
+    "    uses: ./.github/workflows/verify-customization.yml\n\n"
+)
+
+# Replacement changelog for the freshly customized project.
+FRESH_CHANGELOG = """\
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+"""
+
 
 def to_kebab(camel: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "-", camel).lower()
@@ -125,6 +150,42 @@ def do_renames(root: Path, camel, kebab, pascal, dry_run: bool):
                 old_path.rename(new_path)
 
 
+def cleanup_template_artifacts(root: Path, dry_run: bool):
+    # Remove the verify-customization workflow and its job in main.yml.
+    workflow = root / VERIFY_WORKFLOW
+    if workflow.exists():
+        print(f"  remove: {VERIFY_WORKFLOW}")
+        if not dry_run:
+            workflow.unlink()
+
+    main_yml = root / MAIN_WORKFLOW
+    if main_yml.exists():
+        text = main_yml.read_text(encoding="utf-8")
+        if VERIFY_JOB_BLOCK in text:
+            print(f"  edit:   {MAIN_WORKFLOW} (drop verify-customization job)")
+            if not dry_run:
+                main_yml.write_text(text.replace(VERIFY_JOB_BLOCK, ""), encoding="utf-8")
+
+    # Drop the template-usage section from the README (matched by heading so it
+    # is robust to the placeholder substitutions already applied above).
+    readme = root / "README.md"
+    if readme.exists():
+        text = readme.read_text(encoding="utf-8")
+        start = text.find("## Using This Template")
+        nxt = text.find("\n## ", start + 1) if start != -1 else -1
+        if start != -1 and nxt != -1:
+            print("  edit:   README.md (drop 'Using This Template' section)")
+            if not dry_run:
+                readme.write_text(text[:start] + text[nxt + 1:], encoding="utf-8")
+
+    # Reset the changelog so the new project starts from a clean history.
+    changelog = root / "CHANGELOG.md"
+    if changelog.exists():
+        print("  reset:  CHANGELOG.md")
+        if not dry_run:
+            changelog.write_text(FRESH_CHANGELOG, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Customize cpp-library-template")
     parser.add_argument("--name",      required=True, help="Library name in camelCase (e.g. myAwesomeLib)")
@@ -174,6 +235,9 @@ def main():
 
     print(f"\n{'[DRY RUN] ' if args.dry_run else ''}Renaming files and directories...")
     do_renames(root, camel, kebab, pascal, args.dry_run)
+
+    print(f"\n{'[DRY RUN] ' if args.dry_run else ''}Removing template-only artifacts...")
+    cleanup_template_artifacts(root, args.dry_run)
 
     print("\n⚠  Remember to replace assets/donut-engineer-icon.png with your own icon.")
     print("Done.\n")
