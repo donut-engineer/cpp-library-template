@@ -8,35 +8,43 @@ A fully scaffolded C++ library template with CMake presets, static analysis, cod
 
 ---
 
-## Using This Template
+## Adding a Library
 
-To start a new library, copy this repo and do a find-and-replace across all files:
+This repo ships a generator instead of a checked-in stub library. Scaffold a new
+self-contained library under `libs/<name>/` with:
 
-| Find | Replace with | Used for |
-|---|---|---|
-| `myLibrary` | `yourLibraryName` | CMake targets, source files, namespaces |
-| `my-library` | `your-library-name` | Packages, install paths, CI artifact names |
-| `MyLibrary` | `YourLibraryName` | Version macros, DevContainer |
-| `MY_LIBRARY_` | `YOUR_LIBRARY_` | C++ preprocessor macros |
+```bash
+python3 tools/add_library.py myLibrary
+```
 
-Then rename:
-- `MyLibraryDevContainer` → `YourLibraryNameDevContainer`
-- `include/myLibrary/` → `include/yourLibraryName/`
-- `src/myLibrary.cpp` → `src/yourLibraryName.cpp`
-- `tests/testMyLibrary.cpp` → `tests/testYourLibraryName.cpp`
-- `cmake/my-library-config.cmake.in` → `cmake/your-library-name-config.cmake.in`
+Run it once per library — it is safe to run repeatedly to add multiple libraries to the
+same repo (it refuses to overwrite an existing one). The name may be given in any casing
+(`myLibrary`, `MyLibrary`, `my-library`, `MY_LIBRARY`); the generator derives every form
+it needs: camelCase namespace/targets, kebab-case package name, PascalCase class, and the
+`UPPER_SNAKE_` macro prefix. Each run creates a `libs/<name>/` with a public header, a
+source file, a version template, a GoogleTest test, an example, and a self-contained
+`CMakeLists.txt`, and registers the library in the root `CMakeLists.txt`.
+
+Options: `--version X.Y.Z` (default `0.1.0`), `--no-examples`, `--no-tests`, `--dry-run`.
+
+Generated libraries are intentionally **not committed** — CI regenerates them to verify
+the generator. To work on the generator itself, run its test suite:
+
+```bash
+pytest tools/tests/
+```
 
 ---
 
 ## Library Targets
 
-Three build targets are provided out of the box:
+Each generated library `<name>` provides three build targets:
 
 | Target | Type | Use case |
 |---|---|---|
-| `myLibrary` | Static (`.a` / `.lib`) | Link at compile time; no runtime dependency |
-| `myLibraryShared` | Shared (`.so` / `.dll`) | Runtime linking; versioned with SOVERSION |
-| `myLibraryInterface` | Interface (header-only) | Include-only; no compiled artifact needed |
+| `<name>` | Static (`.a` / `.lib`) | Link at compile time; no runtime dependency |
+| `<name>Shared` | Shared (`.so` / `.dll`) | Runtime linking; versioned with SOVERSION |
+| `<name>Interface` | Interface (header-only) | Include-only; no compiled artifact needed |
 
 ---
 
@@ -66,6 +74,9 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 ### Common Commands
 
 ```bash
+# Scaffold at least one library first (the repo ships no library of its own)
+python3 tools/add_library.py myLibrary
+
 # Configure
 cmake --preset linux-x64-clang-debug
 
@@ -86,12 +97,12 @@ cmake --build --preset linux-x64-gcc-debug --target coverage --parallel $(nproc)
 # Install
 cmake --install build/linux-x64-clang-debug
 
-# Package (release presets only; filename includes compiler tag)
+# Package (one aggregate archive for all libraries; filename includes compiler tag)
 cmake --preset linux-x64-clang-release
-cpack --preset linux-x64-clang-release   # → my-library-clang-<version>-Linux-x86_64.tar.gz
+cpack --preset linux-x64-clang-release   # → cpp-libraries-clang-<version>-Linux-x86_64.tar.gz
 
 cmake --preset linux-x64-gcc-release
-cpack --preset linux-x64-gcc-release     # → my-library-gnu-<version>-Linux-x86_64.tar.gz
+cpack --preset linux-x64-gcc-release     # → cpp-libraries-gnu-<version>-Linux-x86_64.tar.gz
 
 # Documentation (requires doxygen)
 cmake --build build/linux-x64-clang-release --target Docs

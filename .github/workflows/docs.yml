@@ -21,52 +21,52 @@ jobs:
       - name: Restore container image cache
         uses: actions/cache/restore@v4
         with:
-          path: my-library-devcontainer.tar
+          path: devcontainer.tar
           key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
           fail-on-cache-miss: true
 
       - name: Load container image
-        run: podman load -i my-library-devcontainer.tar
+        run: podman load -i devcontainer.tar
+
+      - name: Generate a sample library
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 tools/add_library.py sampleLibrary
 
       - name: Configure
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --preset linux-x64-clang-release
 
       - name: Generate Documentation
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --build build/linux-x64-clang-release --target Docs
-
-      - name: Install Documentation
-        run: |
-          podman run --rm \
-            --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
-            cmake --install build/linux-x64-clang-release --component Docs
 
       - name: Package Documentation
         run: |
-          tar -czf "${{ github.workspace }}/my-library-docs.tar.gz" \
-            -C "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library" \
+          tar -czf "${{ github.workspace }}/docs.tar.gz" \
+            -C "${{ github.workspace }}/build/linux-x64-clang-release/docs/html" \
             .
 
       - name: Upload documentation artifact
         uses: actions/upload-artifact@v4
         with:
           name: packages-docs
-          path: my-library-docs.tar.gz
+          path: docs.tar.gz
           if-no-files-found: error
 
       - name: Upload GitHub Pages artifact
         if: inputs.deploy_pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library
+          path: ${{ github.workspace }}/build/linux-x64-clang-release/docs/html
 
   deploy:
     name: Deploy to GitHub Pages

@@ -2,7 +2,9 @@
 
 > Platform: Ubuntu 24.04 (Podman)
 
-The repository provides a `MyLibraryDevContainer` at the root that defines a self-contained Ubuntu 24.04 build environment with all project dependencies pre-installed. This is the recommended way to reproduce builds locally and is the environment used in CI.
+The repository provides a [Dev Container](https://containers.dev) under `.devcontainer/` that defines a self-contained Ubuntu 24.04 build environment with all project dependencies pre-installed. This is the recommended way to reproduce builds locally and is the environment used in CI.
+
+In VS Code (with the Dev Containers extension) or GitHub Codespaces you can open the project directly in this environment via "Reopen in Container". The steps below describe driving the same image manually with Podman.
 
 ## Prerequisites
 
@@ -29,12 +31,12 @@ The pre-commit hook automatically formats staged `.cpp` and `.hpp` files against
 From the repository root:
 
 ```bash
-podman build -t my-library-dev -f MyLibraryDevContainer .
+podman build -t my-library-dev -f .devcontainer/Dockerfile .
 ```
 
 Note: image tags must be lowercase.
 
-This only needs to be repeated when `MyLibraryDevContainer` changes.
+This only needs to be repeated when `.devcontainer/Dockerfile` changes.
 
 ## Running Builds Inside the Container
 
