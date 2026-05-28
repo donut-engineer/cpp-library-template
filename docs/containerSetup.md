@@ -47,7 +47,7 @@ The pre-commit hook automatically formats staged `.cpp` and `.hpp` files against
 From the repository root:
 
 ```bash
-podman build -t my-library-dev -f .devcontainer/Dockerfile .
+podman build -t devcontainer -f .devcontainer/Dockerfile .
 ```
 
 Note: image tags must be lowercase.
@@ -64,7 +64,7 @@ Mount the repository into the container at `/workspace` and pass CMake commands 
 podman run --rm \
   -v "$(pwd):/workspace:z" \
   --network=host \
-  my-library-dev \
+  devcontainer \
   bash -c "cmake --preset linux-x64-clang-debug && cmake --build --preset linux-x64-clang-debug"
 ```
 
@@ -77,7 +77,7 @@ Note: if you have previously built locally and then run cmake configure through 
 ```bash
 podman run --rm \
   -v "$(pwd):/workspace:z" \
-  my-library-dev \
+  devcontainer \
   ctest --preset linux-x64-clang-debug --output-on-failure
 ```
 

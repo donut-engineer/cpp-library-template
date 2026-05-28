@@ -16,16 +16,16 @@ jobs:
       - name: Restore container image cache
         uses: actions/cache/restore@v4
         with:
-          path: my-library-devcontainer.tar
+          path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
           fail-on-cache-miss: true
 
       - name: Load container image
-        run: podman load -i my-library-devcontainer.tar
+        run: podman load -i devcontainer.tar
 
       - name: Check formatting
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             bash -c "find include src tests examples -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror"
