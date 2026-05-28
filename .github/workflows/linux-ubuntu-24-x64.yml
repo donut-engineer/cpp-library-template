@@ -56,12 +56,12 @@ jobs:
       - name: Restore container image cache
         uses: actions/cache/restore@v4
         with:
-          path: my-library-devcontainer.tar
-          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          path: devcontainer.tar
+          key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
           fail-on-cache-miss: true
 
       - name: Load container image
-        run: podman load -i my-library-devcontainer.tar
+        run: podman load -i devcontainer.tar
 
       - name: Restore dependency cache
         uses: actions/cache@v4
@@ -73,14 +73,14 @@ jobs:
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON
 
       - name: Build (${{ matrix.preset }})
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
 
       - name: Test (${{ matrix.preset }})
@@ -88,14 +88,14 @@ jobs:
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             ctest --preset ${{ matrix.preset }} --output-on-failure
 
       - name: Install (${{ matrix.preset }})
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --install build/${{ matrix.preset }}
 
       - name: Package (${{ matrix.preset }})
@@ -103,7 +103,7 @@ jobs:
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cpack --preset ${{ matrix.preset }}
 
       - name: Upload package artifacts
@@ -119,7 +119,7 @@ jobs:
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --preset ${{ matrix.preset }} -DENABLE_COVERAGE=ON
 
       - name: Build coverage (${{ matrix.preset }})
@@ -127,5 +127,5 @@ jobs:
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
-            my-library-devcontainer:ci \
+            devcontainer:ci \
             cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)

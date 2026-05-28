@@ -16,11 +16,10 @@ To start a new library, copy this repo and do a find-and-replace across all file
 |---|---|---|
 | `myLibrary` | `yourLibraryName` | CMake targets, source files, namespaces |
 | `my-library` | `your-library-name` | Packages, install paths, CI artifact names |
-| `MyLibrary` | `YourLibraryName` | Version macros, DevContainer |
+| `MyLibrary` | `YourLibraryName` | Version macros, dev container name |
 | `MY_LIBRARY_` | `YOUR_LIBRARY_` | C++ preprocessor macros |
 
 Then rename:
-- `MyLibraryDevContainer` → `YourLibraryNameDevContainer`
 - `include/myLibrary/` → `include/yourLibraryName/`
 - `src/myLibrary.cpp` → `src/yourLibraryName.cpp`
 - `tests/testMyLibrary.cpp` → `tests/testYourLibraryName.cpp`

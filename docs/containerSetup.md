@@ -2,7 +2,7 @@
 
 > Platform: Ubuntu 24.04 (Podman)
 
-The repository provides a `MyLibraryDevContainer` at the root that defines a self-contained Ubuntu 24.04 build environment with all project dependencies pre-installed. This is the recommended way to reproduce builds locally and is the environment used in CI.
+The repository provides a `.devcontainer/Dockerfile` that defines a self-contained Ubuntu 24.04 build environment with all project dependencies pre-installed. This is the recommended way to reproduce builds locally and is the environment used in CI.
 
 ## Prerequisites
 
@@ -13,6 +13,18 @@ sudo apt install -y podman
 ```
 
 No other host-side build tools are required. All build dependencies are installed inside the container image.
+
+## VS Code Dev Container Setup
+
+The repository includes a `.devcontainer/` folder. VS Code can open the project directly inside the container, giving you the full build environment with C++ extensions pre-installed and git hooks configured automatically.
+
+**Required one-time setup:**
+
+1. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
+
+2. Open the repository in VS Code and choose **Reopen in Container** when prompted, or run **Dev Containers: Reopen in Container** from the Command Palette (`Ctrl+Shift+P`).
+
+VS Code will build the image from `.devcontainer/Dockerfile`, start the container, install the recommended extensions, and run `bash hooks/install.sh` automatically.
 
 ## Git Hooks
 
@@ -29,12 +41,12 @@ The pre-commit hook automatically formats staged `.cpp` and `.hpp` files against
 From the repository root:
 
 ```bash
-podman build -t my-library-dev -f MyLibraryDevContainer .
+podman build -t devcontainer -f .devcontainer/Dockerfile .
 ```
 
 Note: image tags must be lowercase.
 
-This only needs to be repeated when `MyLibraryDevContainer` changes.
+This only needs to be repeated when `.devcontainer/Dockerfile` changes.
 
 ## Running Builds Inside the Container
 
@@ -46,7 +58,7 @@ Mount the repository into the container at `/workspace` and pass CMake commands 
 podman run --rm \
   -v "$(pwd):/workspace:z" \
   --network=host \
-  my-library-dev \
+  devcontainer \
   bash -c "cmake --preset linux-x64-clang-debug && cmake --build --preset linux-x64-clang-debug"
 ```
 
@@ -59,7 +71,7 @@ Note: if you have previously built locally and then run cmake configure through 
 ```bash
 podman run --rm \
   -v "$(pwd):/workspace:z" \
-  my-library-dev \
+  devcontainer \
   ctest --preset linux-x64-clang-debug --output-on-failure
 ```
 

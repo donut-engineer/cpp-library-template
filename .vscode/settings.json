@@ -1,6 +1,6 @@
 {
+    "dev.containers.dockerPath": "podman",
     "files.associations": {
-        "MyLibraryDevContainer": "dockerfile",
         "*Containerfile": "dockerfile"
     }
 }
