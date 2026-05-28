@@ -18,7 +18,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: my-library-devcontainer.tar
-          key: devcontainer-${{ hashFiles('MyLibraryDevContainer') }}
+          key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
           restore-keys: devcontainer-
 
       # If the Dockerfile changed (exact key miss) but an older image was
@@ -33,7 +33,7 @@ jobs:
 
       - name: Build container image
         if: steps.image-cache.outputs.cache-hit != 'true'
-        run: podman build -t my-library-devcontainer:ci -f MyLibraryDevContainer .
+        run: podman build -t my-library-devcontainer:ci -f .devcontainer/Dockerfile .
 
       - name: Save container image
         if: steps.image-cache.outputs.cache-hit != 'true'
