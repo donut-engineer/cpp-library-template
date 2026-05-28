@@ -22,13 +22,7 @@ The repository includes a `.devcontainer/` folder. VS Code can open the project 
 
 1. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
 
-2. Point the extension at Podman instead of Docker. Add the following to your VS Code user settings (`Ctrl+Shift+P` > **Preferences: Open User Settings (JSON)**):
-
-   ```json
-   "dev.containers.dockerPath": "podman"
-   ```
-
-3. Open the repository in VS Code and choose **Reopen in Container** when prompted, or run **Dev Containers: Reopen in Container** from the Command Palette (`Ctrl+Shift+P`).
+2. Open the repository in VS Code and choose **Reopen in Container** when prompted, or run **Dev Containers: Reopen in Container** from the Command Palette (`Ctrl+Shift+P`).
 
 VS Code will build the image from `.devcontainer/Dockerfile`, start the container, install the recommended extensions, and run `bash hooks/install.sh` automatically.
 
