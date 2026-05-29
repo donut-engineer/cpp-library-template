@@ -28,6 +28,13 @@ set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES
     SYSTEM TRUE
 )
 
+# MSan requires every object in the binary to be instrumented — instrument gtest/gmock too
+if(ENABLE_MSAN)
+    foreach(_gtest_target gtest gtest_main gmock gmock_main)
+        target_enable_sanitizers(TARGET ${_gtest_target} MEMORY UNDEFINED)
+    endforeach()
+endif()
+
 add_executable(myLibraryTests testMyLibrary.cpp)
 
 target_compile_options(myLibraryTests PRIVATE -Werror)
