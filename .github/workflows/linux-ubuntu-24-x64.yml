@@ -141,3 +141,11 @@ jobs:
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
+
+      - name: Upload coverage to Codecov
+        if: matrix.run_coverage
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: build/${{ matrix.preset }}
+          fail_ci_if_error: false

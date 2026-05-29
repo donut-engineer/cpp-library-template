@@ -6,6 +6,8 @@ on:
       - develop
       - release
   push:
+    branches:
+      - develop
     tags:
       - 'v*'
 
@@ -26,11 +28,14 @@ jobs:
       create_release: ${{ github.ref_type == 'tag' }}
     secrets: inherit
 
+  macos-x64:
+    uses: ./.github/workflows/macos-x64.yml
+
   docs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
     with:
-      deploy_pages: ${{ github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release' }}
+      deploy_pages: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') }}
     permissions:
       contents: read
       pages: write
@@ -40,7 +45,7 @@ jobs:
   release:
     name: Create GitHub Release
     runs-on: ubuntu-24.04
-    needs: [linux-ubuntu-24-x64, docs]
+    needs: [linux-ubuntu-24-x64, macos-x64, docs]
     if: github.ref_type == 'tag'
     timeout-minutes: 5
     permissions:

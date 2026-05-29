@@ -6,7 +6,7 @@ namespace myLibrary {
 class MyLibrary {
 public:
     MyLibrary() = default;
-    virtual ~MyLibrary() = default;
+    ~MyLibrary() = default;
 
     MyLibrary(const MyLibrary&) = default;
     MyLibrary& operator=(const MyLibrary&) = default;
