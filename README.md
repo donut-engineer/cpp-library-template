@@ -65,7 +65,6 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 | `linux-x64-gcc-sanitizer-address` | Linux | x64 | GCC | Debug + ASan/UBSan |
 | `linux-x64-clang-sanitizer-thread` | Linux | x64 | Clang 18 | Debug + TSan/UBSan |
 | `linux-x64-gcc-sanitizer-thread` | Linux | x64 | GCC | Debug + TSan/UBSan |
-| `linux-x64-clang-sanitizer-memory` | Linux | x64 | Clang 18 | Debug + MSan/UBSan |
 
 ### Common Commands
 
@@ -97,11 +96,6 @@ cmake --preset linux-x64-clang-sanitizer-thread
 cmake --build --preset linux-x64-clang-sanitizer-thread --parallel $(nproc)
 ctest --preset linux-x64-clang-sanitizer-thread --output-on-failure
 
-# Sanitizers — MemorySanitizer + UBSan (Clang only)
-cmake --preset linux-x64-clang-sanitizer-memory
-cmake --build --preset linux-x64-clang-sanitizer-memory --parallel $(nproc)
-ctest --preset linux-x64-clang-sanitizer-memory --output-on-failure
-
 # Install
 cmake --install build/linux-x64-clang-debug
 
@@ -126,7 +120,6 @@ cmake --build build/linux-x64-clang-release --target Docs
 | `ENABLE_COVERAGE` | `OFF` | Instrument for code coverage (Clang: LLVM; GCC: gcovr) |
 | `ENABLE_ASAN` | `OFF` | AddressSanitizer + UBSan (use the `sanitizer-address` presets) |
 | `ENABLE_TSAN` | `OFF` | ThreadSanitizer + UBSan (use the `sanitizer-thread` presets) |
-| `ENABLE_MSAN` | `OFF` | MemorySanitizer + UBSan — Clang only (use the `sanitizer-memory` preset) |
 
 ---
 

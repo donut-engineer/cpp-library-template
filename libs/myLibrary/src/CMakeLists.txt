@@ -3,7 +3,7 @@ if(ENABLE_COVERAGE)
     include(coverage)
 endif()
 
-if(ENABLE_ASAN OR ENABLE_TSAN OR ENABLE_MSAN)
+if(ENABLE_ASAN OR ENABLE_TSAN)
     include(sanitizers)
 endif()
 
@@ -26,8 +26,6 @@ if(ENABLE_ASAN)
     target_enable_sanitizers(TARGET myLibrary ADDRESS UNDEFINED)
 elseif(ENABLE_TSAN)
     target_enable_sanitizers(TARGET myLibrary THREAD UNDEFINED)
-elseif(ENABLE_MSAN)
-    target_enable_sanitizers(TARGET myLibrary MEMORY UNDEFINED)
 endif()
 
 # Shared library

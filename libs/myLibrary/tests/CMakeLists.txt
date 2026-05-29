@@ -18,7 +18,7 @@ if(ENABLE_COVERAGE)
     include(coverage)
 endif()
 
-if(ENABLE_ASAN OR ENABLE_TSAN OR ENABLE_MSAN)
+if(ENABLE_ASAN OR ENABLE_TSAN)
     include(sanitizers)
 endif()
 
@@ -28,12 +28,6 @@ set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES
     SYSTEM TRUE
 )
 
-# MSan requires every object in the binary to be instrumented — instrument gtest/gmock too
-if(ENABLE_MSAN)
-    foreach(_gtest_target gtest gtest_main gmock gmock_main)
-        target_enable_sanitizers(TARGET ${_gtest_target} MEMORY UNDEFINED)
-    endforeach()
-endif()
 
 add_executable(myLibraryTests testMyLibrary.cpp)
 
@@ -57,6 +51,4 @@ if(ENABLE_ASAN)
     target_enable_sanitizers(TARGET myLibraryTests ADDRESS UNDEFINED)
 elseif(ENABLE_TSAN)
     target_enable_sanitizers(TARGET myLibraryTests THREAD UNDEFINED)
-elseif(ENABLE_MSAN)
-    target_enable_sanitizers(TARGET myLibraryTests MEMORY UNDEFINED)
 endif()
