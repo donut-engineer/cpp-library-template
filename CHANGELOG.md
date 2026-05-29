@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All CMake preset names standardised to kebab-case with explicit compiler tags (e.g. `linux-x64-clang-debug`, `linux-x64-cross-linux-arm64-clang-release`); docs workflow updated to reference renamed presets.
 - Migrated from `cmake-utilities v1.1.0` to `cmake-library-support v2.1.3`; updated root `CMakeLists.txt`, `src/CMakeLists.txt`, `tests/CMakeLists.txt`, and `README.md` accordingly.
 - Updated `cmake-library-support` dependency from `v2.1.3` to `v2.2.0`.
+- Updated `cmake-library-support` dependency from `v2.2.0` to `v2.5.0`.
 - Windows cross-compile documentation rewritten in `docs/windowsCrossCompileSetup.md`; stale `docs/windows11X64Setup.md` removed.
 
 ### Fixed
