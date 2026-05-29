@@ -13,7 +13,7 @@ target_include_directories(myLibrary
         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
-add_dependencies(myLibrary generate_version)
+add_dependencies(myLibrary myLibrary_generate_version)
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET myLibrary)
 endif()
@@ -31,7 +31,7 @@ target_include_directories(myLibraryShared
         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
-add_dependencies(myLibraryShared generate_version)
+add_dependencies(myLibraryShared myLibrary_generate_version)
 
 # Interface (header-only) library
 add_library(myLibraryInterface INTERFACE)
@@ -41,4 +41,4 @@ target_include_directories(myLibraryInterface
         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
-add_dependencies(myLibraryInterface generate_version)
+add_dependencies(myLibraryInterface myLibrary_generate_version)
