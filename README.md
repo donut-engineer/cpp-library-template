@@ -1,10 +1,46 @@
 # cpp-library-template
 
 ![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/linux-ubuntu-24-x64.yml/badge.svg?branch=develop)
+![Format](https://github.com/donut-engineer/cpp-library-template/actions/workflows/format.yml/badge.svg?branch=develop)
+![Docs CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/docs.yml/badge.svg?branch=develop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-github--pages-blue)](https://donut-engineer.github.io/cpp-library-template/)
 
 A fully scaffolded C++ library template with CMake presets, static analysis, code coverage, unit testing, Doxygen documentation, and GitHub Actions CI/CD.
+
+---
+
+## What's Included
+
+Everything you need to ship a production-quality C++ library — configured and wired together from day one.
+
+**Build system**
+- CMake 3.25+ with Ninja and `CMakePresets.json` — no manual configure flags
+- 8 presets covering Linux x64, ARM64 (cross), and Windows x64 (cross) in Debug/Release
+- Dual-compiler support: Clang 18 and GCC, each with their own preset and CI job
+- Three library output types: static (`.a`/`.lib`), shared (`.so`/`.dll`), and header-only interface
+
+**Code quality**
+- clang-tidy static analysis, enforced as CI hard errors (all warnings → errors)
+- clang-format auto-formatting, checked on every pull request
+- Naming conventions and complexity limits defined in `.clang-tidy` and verified on every build
+
+**Testing & coverage**
+- GoogleTest integrated via CMake FetchContent — no manual install
+- CTest runner with preset-aware test discovery
+- LLVM source-based coverage report (Clang) and gcovr HTML report (GCC), both as CMake targets
+
+**Documentation**
+- Doxygen configured and wired to a CMake `Docs` target
+- Auto-published to GitHub Pages on every push to `develop`
+
+**CI/CD**
+- GitHub Actions pipeline: build → format check → test → coverage → docs deploy
+- CPack packaging produces compiler-tagged release archives (e.g. `my-library-clang-1.0.0-Linux-x86_64.tar.gz`)
+
+**Developer environment**
+- VS Code devcontainer with Podman support — same toolchain in local dev and CI
+- Governance files: `CONTRIBUTING.md`, `SECURITY.md`, PR template, MIT license, semantic versioning
 
 ---
 
