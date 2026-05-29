@@ -20,7 +20,7 @@ set(CMAKE_CXX_CLANG_TIDY
 include(FetchContent)
 FetchContent_Declare(cmake_library_support
     GIT_REPOSITORY https://github.com/donut-engineer/cmake-library-support.git
-    GIT_TAG v2.2.0
+    GIT_TAG v2.5.0
 )
 FetchContent_MakeAvailable(cmake_library_support)
 
