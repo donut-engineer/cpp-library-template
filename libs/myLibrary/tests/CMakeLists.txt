@@ -18,11 +18,16 @@ if(ENABLE_COVERAGE)
     include(coverage)
 endif()
 
+if(ENABLE_ASAN OR ENABLE_TSAN)
+    include(sanitizers)
+endif()
+
 # Disable clang-tidy and warnings on third-party GTest/GMock targets
 set_target_properties(gtest gtest_main gmock gmock_main PROPERTIES
     CXX_CLANG_TIDY ""
     SYSTEM TRUE
 )
+
 
 add_executable(myLibraryTests testMyLibrary.cpp)
 
@@ -40,4 +45,10 @@ gtest_add_tests(TARGET myLibraryTests)
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET myLibraryTests)
     add_coverage_report_target(TEST_TARGET myLibraryTests)
+endif()
+
+if(ENABLE_ASAN)
+    target_enable_sanitizers(TARGET myLibraryTests ADDRESS UNDEFINED)
+elseif(ENABLE_TSAN)
+    target_enable_sanitizers(TARGET myLibraryTests THREAD UNDEFINED)
 endif()

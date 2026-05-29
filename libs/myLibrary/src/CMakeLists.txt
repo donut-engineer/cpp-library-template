@@ -3,6 +3,10 @@ if(ENABLE_COVERAGE)
     include(coverage)
 endif()
 
+if(ENABLE_ASAN OR ENABLE_TSAN)
+    include(sanitizers)
+endif()
+
 set(sources myLibrary.cpp)
 
 add_library(myLibrary STATIC ${sources})
@@ -16,6 +20,12 @@ target_include_directories(myLibrary
 add_dependencies(myLibrary myLibrary_generate_version)
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET myLibrary)
+endif()
+
+if(ENABLE_ASAN)
+    target_enable_sanitizers(TARGET myLibrary ADDRESS UNDEFINED)
+elseif(ENABLE_TSAN)
+    target_enable_sanitizers(TARGET myLibrary THREAD UNDEFINED)
 endif()
 
 # Shared library

@@ -17,7 +17,7 @@ set(CMAKE_CXX_CLANG_TIDY
 include(FetchContent)
 FetchContent_Declare(cmake_library_support
     GIT_REPOSITORY https://github.com/donut-engineer/cmake-library-support.git
-    GIT_TAG v2.2.0
+    GIT_TAG v2.5.0
 )
 FetchContent_MakeAvailable(cmake_library_support)
 
@@ -25,6 +25,13 @@ include(CTest)
 
 option(ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
 set(ENABLE_COVERAGE ${ENABLE_COVERAGE} CACHE BOOL "Enable code coverage instrumentation (requires llvm-cov/llvm-profdata)")
+
+option(ENABLE_ASAN "Enable AddressSanitizer + UBSan" OFF)
+set(ENABLE_ASAN ${ENABLE_ASAN} CACHE BOOL "Enable AddressSanitizer + UBSan")
+
+option(ENABLE_TSAN "Enable ThreadSanitizer + UBSan" OFF)
+set(ENABLE_TSAN ${ENABLE_TSAN} CACHE BOOL "Enable ThreadSanitizer + UBSan")
+
 
 option(BUILD_TESTING "Build Tests" ON)
 set(BUILD_TESTING ${BUILD_TESTING} CACHE BOOL "Build Tests")

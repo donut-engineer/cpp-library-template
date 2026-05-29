@@ -47,6 +47,18 @@ jobs:
             run_tests: true
             package: true
             package_ext: tar.gz
+          - preset: linux-x64-clang-sanitizer-address
+            run_tests: true
+            package: false
+          - preset: linux-x64-gcc-sanitizer-address
+            run_tests: true
+            package: false
+          - preset: linux-x64-clang-sanitizer-thread
+            run_tests: true
+            package: false
+          - preset: linux-x64-gcc-sanitizer-thread
+            run_tests: true
+            package: false
 
 
     steps:

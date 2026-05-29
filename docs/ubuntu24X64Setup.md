@@ -21,6 +21,14 @@ Only needed for the `linux-x64-gcc-*` presets:
 sudo apt install -y g++ gcovr
 ```
 
+### Clang Sanitizer Runtime (Optional)
+
+Only needed for the `linux-x64-clang-sanitizer-*` presets (ASan, TSan). GCC sanitizer presets use the GCC runtime which ships with `g++`.
+
+```bash
+sudo apt install -y libclang-rt-18-dev
+```
+
 ### ARM64 Cross-Compilation (Optional)
 
 Only needed for the `linux-x64-cross-linux-arm64-clang-*` presets:
