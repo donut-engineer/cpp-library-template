@@ -2,7 +2,7 @@
 build/
 
 # Generated headers
-include/myLibrary/version.hpp
+libs/myLibrary/include/myLibrary/version.hpp
 
 # Install directories
 install/

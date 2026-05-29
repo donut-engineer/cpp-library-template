@@ -28,4 +28,4 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            bash -c "find include src tests examples -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror"
+            bash -c "find libs -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror"
