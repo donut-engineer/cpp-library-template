@@ -68,17 +68,6 @@ Enforced by `.clang-tidy` on every build. The following check categories are act
 
 ---
 
-## Dynamic Memory Management
-
-Dynamic memory is permitted but restricted:
-
-- Use dynamic allocation only at **program startup** (initialization phase).
-- Avoid heap allocation in steady-state execution paths (interrupt handlers, control loops, real-time loops).
-- Prefer stack allocation and `std::array` for fixed-size buffers.
-- When dynamic allocation is necessary, use smart pointers (`std::unique_ptr`, `std::shared_ptr`) — raw `new`/`delete` is flagged by `cppcoreguidelines-*`.
-
----
-
 ## Documentation
 
 - All public API symbols (classes, functions, enums, constants) must have Doxygen comments.
