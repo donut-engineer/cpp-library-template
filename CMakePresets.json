@@ -131,6 +131,51 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-address",
+      "displayName": "Linux x64 Clang AddressSanitizer + UBSan",
+      "inherits": "linux-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_ASAN": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-address",
+      "displayName": "Linux x64 GCC AddressSanitizer + UBSan",
+      "inherits": "linux-x64-gcc-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_ASAN": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-thread",
+      "displayName": "Linux x64 Clang ThreadSanitizer + UBSan",
+      "inherits": "linux-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_TSAN": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-thread",
+      "displayName": "Linux x64 GCC ThreadSanitizer + UBSan",
+      "inherits": "linux-x64-gcc-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_TSAN": "ON"
+      }
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-memory",
+      "displayName": "Linux x64 Clang MemorySanitizer + UBSan",
+      "inherits": "linux-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_MSAN": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -165,6 +210,26 @@
     {
       "name": "linux-x64-gcc-release",
       "configurePreset": "linux-x64-gcc-release"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-address",
+      "configurePreset": "linux-x64-clang-sanitizer-address"
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-address",
+      "configurePreset": "linux-x64-gcc-sanitizer-address"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-thread",
+      "configurePreset": "linux-x64-clang-sanitizer-thread"
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-thread",
+      "configurePreset": "linux-x64-gcc-sanitizer-thread"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-memory",
+      "configurePreset": "linux-x64-clang-sanitizer-memory"
     }
   ],
   "packagePresets": [
@@ -217,6 +282,26 @@
     {
       "name": "linux-x64-gcc-release",
       "configurePreset": "linux-x64-gcc-release"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-address",
+      "configurePreset": "linux-x64-clang-sanitizer-address"
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-address",
+      "configurePreset": "linux-x64-gcc-sanitizer-address"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-thread",
+      "configurePreset": "linux-x64-clang-sanitizer-thread"
+    },
+    {
+      "name": "linux-x64-gcc-sanitizer-thread",
+      "configurePreset": "linux-x64-gcc-sanitizer-thread"
+    },
+    {
+      "name": "linux-x64-clang-sanitizer-memory",
+      "configurePreset": "linux-x64-clang-sanitizer-memory"
     }
   ]
 }
