@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-github--pages-blue)](https://donut-engineer.github.io/cpp-library-template/)
 
-A fully scaffolded C++ library template with CMake presets, static analysis, code coverage, unit testing, Doxygen documentation, and GitHub Actions CI/CD.
+A fully scaffolded C++ library template with CMake presets, static analysis, code coverage, sanitizers, unit testing, Doxygen documentation, and GitHub Actions CI/CD.
 
 ---
 
@@ -61,6 +61,11 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 | `linux-x64-cross-linux-arm64-clang-release` | Linux | ARM64 | Clang 18 | Release |
 | `linux-x64-cross-windows-x64-clang-debug` | Windows | x64 | Clang 18 | Debug |
 | `linux-x64-cross-windows-x64-clang-release` | Windows | x64 | Clang 18 | Release |
+| `linux-x64-clang-sanitizer-address` | Linux | x64 | Clang 18 | Debug + ASan/UBSan |
+| `linux-x64-gcc-sanitizer-address` | Linux | x64 | GCC | Debug + ASan/UBSan |
+| `linux-x64-clang-sanitizer-thread` | Linux | x64 | Clang 18 | Debug + TSan/UBSan |
+| `linux-x64-gcc-sanitizer-thread` | Linux | x64 | GCC | Debug + TSan/UBSan |
+| `linux-x64-clang-sanitizer-memory` | Linux | x64 | Clang 18 | Debug + MSan/UBSan |
 
 ### Common Commands
 
@@ -81,6 +86,21 @@ cmake --build --preset linux-x64-clang-debug --target coverage --parallel $(npro
 # Coverage — GCC (requires gcovr)
 cmake --preset linux-x64-gcc-debug -DENABLE_COVERAGE=ON
 cmake --build --preset linux-x64-gcc-debug --target coverage --parallel $(nproc)
+
+# Sanitizers — AddressSanitizer + UBSan
+cmake --preset linux-x64-clang-sanitizer-address
+cmake --build --preset linux-x64-clang-sanitizer-address --parallel $(nproc)
+ctest --preset linux-x64-clang-sanitizer-address --output-on-failure
+
+# Sanitizers — ThreadSanitizer + UBSan
+cmake --preset linux-x64-clang-sanitizer-thread
+cmake --build --preset linux-x64-clang-sanitizer-thread --parallel $(nproc)
+ctest --preset linux-x64-clang-sanitizer-thread --output-on-failure
+
+# Sanitizers — MemorySanitizer + UBSan (Clang only)
+cmake --preset linux-x64-clang-sanitizer-memory
+cmake --build --preset linux-x64-clang-sanitizer-memory --parallel $(nproc)
+ctest --preset linux-x64-clang-sanitizer-memory --output-on-failure
 
 # Install
 cmake --install build/linux-x64-clang-debug
@@ -104,6 +124,9 @@ cmake --build build/linux-x64-clang-release --target Docs
 | `BUILD_EXAMPLES` | `OFF` | Build example programs |
 | `BUILD_DOCS` | `ON` | Generate Doxygen documentation |
 | `ENABLE_COVERAGE` | `OFF` | Instrument for code coverage (Clang: LLVM; GCC: gcovr) |
+| `ENABLE_ASAN` | `OFF` | AddressSanitizer + UBSan (use the `sanitizer-address` presets) |
+| `ENABLE_TSAN` | `OFF` | ThreadSanitizer + UBSan (use the `sanitizer-thread` presets) |
+| `ENABLE_MSAN` | `OFF` | MemorySanitizer + UBSan — Clang only (use the `sanitizer-memory` preset) |
 
 ---
 

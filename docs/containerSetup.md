@@ -89,9 +89,16 @@ Replace `linux-x64-clang-debug` with any supported Linux preset.
 | `linux-x64-cross-linux-arm64-clang-release` | Linux | ARM64 | Clang 18 |
 | `linux-x64-cross-windows-x64-clang-debug` | Windows | x64 | Clang 18 |
 | `linux-x64-cross-windows-x64-clang-release` | Windows | x64 | Clang 18 |
+| `linux-x64-clang-sanitizer-address` | Linux | x64 | Clang 18 |
+| `linux-x64-gcc-sanitizer-address` | Linux | x64 | GCC |
+| `linux-x64-clang-sanitizer-thread` | Linux | x64 | Clang 18 |
+| `linux-x64-gcc-sanitizer-thread` | Linux | x64 | GCC |
+| `linux-x64-clang-sanitizer-memory` | Linux | x64 | Clang 18 |
 
 > ARM64 cross-compile presets produce binaries for ARM64 and cannot be executed on an x64 host. Use these presets for build verification only.
 
 > Windows x64 cross-compile presets produce Windows executables (`.exe` / `.dll`) and cannot be executed on a Linux host. Use these presets for build verification only.
+
+> Sanitizer presets build with `CMAKE_BUILD_TYPE=Debug` and enable `ENABLE_ASAN`, `ENABLE_TSAN`, or `ENABLE_MSAN`. They run tests but do not produce packages. ASan and TSan are mutually exclusive; MSan is Clang-only. All required runtime libraries (`libclang-rt-18-dev`) are pre-installed in the container image.
 
 See [README.md](../README.md) for the full list of common CMake commands.
