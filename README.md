@@ -83,7 +83,7 @@ This template uses [cmake-library-support](https://github.com/donut-engineer/cma
 
 ## Build System
 
-Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
+Requires **CMake 3.25+**, **Clang** or **GCC**, and **Ninja**.
 
 ### Available Presets
 
@@ -97,6 +97,8 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 | `linux-x64-cross-linux-arm64-clang-release` | Linux | ARM64 | Clang 18 | Release |
 | `linux-x64-cross-windows-x64-clang-debug` | Windows | x64 | Clang 18 | Debug |
 | `linux-x64-cross-windows-x64-clang-release` | Windows | x64 | Clang 18 | Release |
+| `macos-arm64-clang-debug` | macOS | ARM64 | Clang (Homebrew) | Debug |
+| `macos-arm64-clang-release` | macOS | ARM64 | Clang (Homebrew) | Release |
 
 ### Common Commands
 
@@ -150,6 +152,8 @@ cmake --build build/linux-x64-clang-release --target Docs
 - [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)
+
+**macOS ARM64:** Install Homebrew LLVM (`brew install llvm`) and CMake/Ninja (`brew install cmake ninja`), then use the `macos-arm64-clang-*` presets.
 
 ---
 
