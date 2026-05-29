@@ -34,6 +34,9 @@ set(ENABLE_TSAN ${ENABLE_TSAN} CACHE BOOL "Enable ThreadSanitizer + UBSan")
 
 option(ENABLE_MSAN "Enable MemorySanitizer + UBSan (Clang only)" OFF)
 set(ENABLE_MSAN ${ENABLE_MSAN} CACHE BOOL "Enable MemorySanitizer + UBSan (Clang only)")
+if(ENABLE_MSAN AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "ENABLE_MSAN requires Clang (active compiler: ${CMAKE_CXX_COMPILER_ID})")
+endif()
 
 option(BUILD_TESTING "Build Tests" ON)
 set(BUILD_TESTING ${BUILD_TESTING} CACHE BOOL "Build Tests")
