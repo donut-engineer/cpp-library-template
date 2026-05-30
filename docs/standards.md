@@ -5,9 +5,13 @@ enforced naming conventions, static analysis checks, and complexity limits.
 `.clang-format` is the authoritative source for code formatting. This document
 explains the rationale behind the non-obvious choices.
 
+All violations are treated as hard build errors (`WarningsAsErrors: '*'` in `.clang-tidy`).
+
 ---
 
 ## Naming Conventions
+
+Enforced by `readability-identifier-naming` in `.clang-tidy`.
 
 | Element | Convention | Example |
 |---|---|---|
@@ -40,6 +44,47 @@ application code.
 
 ---
 
+## Formatting Rules
+
+Enforced by `.clang-format` (based on LLVM style).
+
+| Rule | Value |
+|---|---|
+| Column limit | 100 characters |
+| Indent width | 4 spaces (no tabs) |
+| Brace style | Attach (K&R — opening brace on same line) |
+| Access modifier offset | `-4` (flush with class body) |
+| Pointer / reference alignment | Left (`int* p`, `int& r`) |
+| Include sorting | Regrouped, case-sensitive |
+| Short functions on one line | Inline only |
+| Short `if` on one line | Never |
+
+---
+
+## Static Analysis
+
+Enforced by `.clang-tidy` on every build. The following check categories are active:
+
+| Category | What it catches |
+|---|---|
+| `bugprone-*` | Common mistake patterns (easily swapped params disabled) |
+| `cert-*` | CERT C++ Coding Standard violations |
+| `clang-analyzer-*` | Clang static analyzer: memory, null dereference, etc. |
+| `cppcoreguidelines-*` | C++ Core Guidelines (magic numbers and array-decay disabled) |
+| `misc-*` | Miscellaneous correctness checks |
+| `modernize-*` (selected) | C++17 idioms: `nullptr`, `override`, `using`, smart pointers, etc. |
+| `performance-*` | Unnecessary copies, missed move semantics, etc. |
+| `readability-*` | Naming, function size, complexity (see limits below) |
+
+**Complexity limits** (from `.clang-tidy` `CheckOptions`):
+
+- Maximum function length: **74 lines**
+- Maximum cognitive complexity per function: **25**
+- Allowed integer literals without a named constant: `0, 1, 2, 8, 16, 32, 64, 128, 255, 256`
+- Allowed floating-point literals without a named constant: `0.0, 1.0`
+
+---
+
 ## Documentation
 
 Use Doxygen comment syntax (`///` or `/** */`) on all public API declarations.
@@ -55,6 +100,8 @@ int ComputeResult(int input);
 
 Do not document the obvious. `/// Default constructor.` above a
 `= default` constructor adds noise without value.
+
+Doxygen is generated via `cmake --build <preset> --target Docs` and published automatically to GitHub Pages.
 
 ---
 
