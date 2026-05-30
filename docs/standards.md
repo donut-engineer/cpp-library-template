@@ -36,9 +36,7 @@ application code.
 
 - One class per header file. The filename matches the class name in `camelBack`
   (e.g., `class MyWidget` lives in `myWidget.hpp`).
-- Public headers live under `include/<libraryName>/`. Implementation details
-  that must be in headers (templates, `inline` functions) belong in
-  `include/<libraryName>/detail/`.
+- Public headers live under `include/<libraryName>/`.
 - Each `.cpp` file includes its own header first, before any other include,
   to verify the header is self-contained.
 
