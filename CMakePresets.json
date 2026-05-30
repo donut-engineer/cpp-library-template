@@ -167,6 +167,37 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_TSAN": "ON"
       }
+    },
+    {
+      "name": "macos-x64-clang-base",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/macosX64Clang.cmake",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    },
+    {
+      "name": "macos-x64-clang-debug",
+      "displayName": "macOS x64 Clang Debug",
+      "inherits": "macos-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "macos-x64-clang-release",
+      "displayName": "macOS x64 Clang Release",
+      "inherits": "macos-x64-clang-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -217,6 +248,14 @@
     {
       "name": "linux-x64-gcc-sanitizer-thread",
       "configurePreset": "linux-x64-gcc-sanitizer-thread"
+    },
+    {
+      "name": "macos-x64-clang-debug",
+      "configurePreset": "macos-x64-clang-debug"
+    },
+    {
+      "name": "macos-x64-clang-release",
+      "configurePreset": "macos-x64-clang-release"
     }
   ],
   "packagePresets": [
@@ -235,6 +274,10 @@
     {
       "name": "linux-x64-gcc-release",
       "configurePreset": "linux-x64-gcc-release"
+    },
+    {
+      "name": "macos-x64-clang-release",
+      "configurePreset": "macos-x64-clang-release"
     }
   ],
   "testPresets": [
@@ -285,6 +328,14 @@
     {
       "name": "linux-x64-gcc-sanitizer-thread",
       "configurePreset": "linux-x64-gcc-sanitizer-thread"
+    },
+    {
+      "name": "macos-x64-clang-debug",
+      "configurePreset": "macos-x64-clang-debug"
+    },
+    {
+      "name": "macos-x64-clang-release",
+      "configurePreset": "macos-x64-clang-release"
     }
   ]
 }

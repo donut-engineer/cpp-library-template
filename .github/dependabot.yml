@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+
+# FetchContent dependencies (cmake-library-support, GoogleTest) are pinned by
+# tag in CMakeLists.txt files and must be updated manually. Dependabot cannot
+# monitor CMake FetchContent declarations.
