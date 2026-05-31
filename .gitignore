@@ -43,3 +43,9 @@ _deps/
 .DS_Store
 
 .claude/worktrees/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.coverage
+.pytest_cache/
