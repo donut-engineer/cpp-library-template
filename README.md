@@ -1,10 +1,6 @@
 # cpp-library-template
 
-![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/linux-ubuntu-24-x64.yml/badge.svg?branch=develop)
-![macOS](https://github.com/donut-engineer/cpp-library-template/actions/workflows/macos-x64.yml/badge.svg?branch=develop)
-![Format](https://github.com/donut-engineer/cpp-library-template/actions/workflows/format.yml/badge.svg?branch=develop)
-![Docs CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/docs.yml/badge.svg?branch=develop)
-[![Coverage](https://codecov.io/gh/donut-engineer/cpp-library-template/branch/develop/graph/badge.svg)](https://codecov.io/gh/donut-engineer/cpp-library-template)
+![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/main.yml/badge.svg?branch=develop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-github--pages-blue)](https://donut-engineer.github.io/cpp-library-template/)
 
