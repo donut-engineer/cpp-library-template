@@ -63,10 +63,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Restore container image cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
@@ -76,7 +76,7 @@ jobs:
         run: podman load -i devcontainer.tar
 
       - name: Restore dependency cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: build/${{ matrix.preset }}/_deps
           key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('libs/myLibrary/tests/CMakeLists.txt') }}
@@ -120,7 +120,7 @@ jobs:
 
       - name: Upload package artifacts
         if: matrix.package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.preset }}
           path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
@@ -141,3 +141,11 @@ jobs:
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
+
+      - name: Upload coverage to Codecov
+        if: matrix.run_coverage
+        uses: codecov/codecov-action@v6
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: build/${{ matrix.preset }}
+          fail_ci_if_error: false

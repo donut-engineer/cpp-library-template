@@ -57,7 +57,6 @@ Then rename:
 - `include/myLibrary/` → `include/yourLibraryName/`
 - `src/myLibrary.cpp` → `src/yourLibraryName.cpp`
 - `tests/testMyLibrary.cpp` → `tests/testYourLibraryName.cpp`
-- `cmake/my-library-config.cmake.in` → `cmake/your-library-name-config.cmake.in`
 
 ---
 
@@ -70,6 +69,36 @@ Three build targets are provided out of the box:
 | `myLibrary` | Static (`.a` / `.lib`) | Link at compile time; no runtime dependency |
 | `myLibraryShared` | Shared (`.so` / `.dll`) | Runtime linking; versioned with SOVERSION |
 | `myLibraryInterface` | Interface (header-only) | Include-only; no compiled artifact needed |
+
+---
+
+## Consuming the Library
+
+After running `cmake --install`, link against the installed package from
+another CMake project:
+
+```cmake
+find_package(my-library REQUIRED)
+target_link_libraries(myTarget PRIVATE my-library::myLibrary)
+```
+
+Or consume it directly via FetchContent without installing:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    myLibrary
+    GIT_REPOSITORY https://github.com/your-org/your-library.git
+    GIT_TAG        v1.0.0
+)
+FetchContent_MakeAvailable(myLibrary)
+
+target_link_libraries(myTarget PRIVATE my-library::myLibrary)
+```
+
+Available imported targets: `my-library::myLibrary` (static),
+`my-library::myLibraryShared` (shared), `my-library::myLibraryInterface`
+(header-only).
 
 ---
 
@@ -99,6 +128,8 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 | `linux-x64-gcc-sanitizer-address` | Linux | x64 | GCC | Debug + ASan/UBSan |
 | `linux-x64-clang-sanitizer-thread` | Linux | x64 | Clang 18 | Debug + TSan/UBSan |
 | `linux-x64-gcc-sanitizer-thread` | Linux | x64 | GCC | Debug + TSan/UBSan |
+| `macos-x64-clang-debug` | macOS | x64 | Clang | Debug |
+| `macos-x64-clang-release` | macOS | x64 | Clang | Release |
 
 ### Common Commands
 
@@ -160,10 +191,12 @@ cmake --build build/linux-x64-clang-release --target Docs
 ## Developer Setup
 
 - [Linux x64 (Ubuntu 24.04)](docs/ubuntu24X64Setup.md)
+- [macOS x64](docs/macosX64Setup.md)
 - [Container environment (Podman)](docs/containerSetup.md)
 - [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)
+- [Architecture](docs/architecture.md)
 
 ---
 
