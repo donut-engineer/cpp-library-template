@@ -2,7 +2,16 @@
 
 import pytest
 from pathlib import Path
-from manage import derive_names, init_command, add_library_command
+from manage import (
+    derive_names,
+    init_command,
+    add_library_command,
+    _is_text_file,
+    _replace_in_file,
+    _make_substitution_map,
+    _PLACEHOLDER,
+    main,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -238,6 +247,10 @@ class TestInitCommand:
         with pytest.raises(RuntimeError, match="already initialized"):
             init_command(template, "fooBar")
 
+    def test_rejects_placeholder_name(self, template):
+        with pytest.raises(ValueError, match="resolves to the placeholder name"):
+            init_command(template, "myLibrary")
+
     def test_version_hpp_in_content_replaced(self, template):
         init_command(template, "fooBar")
         content = (
@@ -328,3 +341,51 @@ class TestAddLibraryCommand:
     def test_rejects_placeholder_name(self, initialized):
         with pytest.raises(ValueError, match="placeholder"):
             add_library_command(initialized, "myLibrary")
+
+
+# ---------------------------------------------------------------------------
+# Round 4: helpers and CLI entry point
+# ---------------------------------------------------------------------------
+
+class TestIsTextFile:
+    def test_returns_true_for_text_file(self, tmp_path):
+        f = tmp_path / "hello.txt"
+        f.write_text("hello world", encoding="utf-8")
+        assert _is_text_file(f) is True
+
+    def test_returns_false_for_binary_file(self, tmp_path):
+        f = tmp_path / "binary.bin"
+        f.write_bytes(b"\x80\x81\x82\x83")  # invalid UTF-8 sequence
+        assert _is_text_file(f) is False
+
+
+class TestReplaceInFile:
+    def test_returns_false_when_no_change(self, tmp_path):
+        f = tmp_path / "unchanged.txt"
+        f.write_text("no placeholder here", encoding="utf-8")
+        mapping = _make_substitution_map(_PLACEHOLDER, derive_names("fooBar"))
+        assert _replace_in_file(f, mapping) is False
+        assert f.read_text(encoding="utf-8") == "no placeholder here"
+
+
+class TestMain:
+    @pytest.fixture
+    def template(self, tmp_path):
+        _build_template(tmp_path)
+        return tmp_path
+
+    def test_main_init(self, template, monkeypatch, capsys):
+        monkeypatch.chdir(template)
+        result = main(["init", "--name", "fooBar"])
+        assert result == 0
+        assert (template / "libs" / "fooBar").is_dir()
+        assert "Initialized library 'fooBar'" in capsys.readouterr().out
+
+    def test_main_add_library(self, template, monkeypatch, capsys):
+        monkeypatch.chdir(template)
+        main(["init", "--name", "fooBar"])
+        capsys.readouterr()  # clear init output
+        result = main(["add-library", "--name", "barBaz"])
+        assert result == 0
+        assert (template / "libs" / "barBaz").is_dir()
+        assert "Created library 'barBaz'" in capsys.readouterr().out
