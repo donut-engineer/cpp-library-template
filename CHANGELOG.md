@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `scripts/manage.py` utility with two subcommands: `init` (renames placeholder library names across all files and directories on first clone) and `add-library` (scaffolds a new library under `libs/` with all boilerplate and registers it in the root `CMakeLists.txt`).
+- `tests/python/test_manage.py` — 29 pytest unit tests for `manage.py`, written test-first following Red-Green-Refactor TDD.
+- `.github/workflows/python-utils.yml` reusable GitHub Actions workflow that runs the Python test suite on every PR; integrated into `main.yml`.
 - GCC compiler support with `linux-x64-gcc-debug` and `linux-x64-gcc-release` presets; both run tests and coverage.
 - LLVM source-based code coverage target (`cmake --build . --target coverage`) for Clang builds; gcovr-based coverage for GCC builds.
 - GCC release packages produced separately from Clang; package names include a compiler tag (`my-library-clang-*` / `my-library-gnu-*`) to prevent filename collisions.
