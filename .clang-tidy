@@ -1,5 +1,5 @@
 # .clang-tidy
-# C++17 configuration for the myLibrary library.
+# C++17 configuration for C++ libraries.
 # Compiler: clang-18. Build system: CMake + Ninja.
 # Coding standard: docs/standards.md
 #   camelCase  — namespaces, variable names
