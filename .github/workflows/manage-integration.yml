@@ -13,28 +13,68 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build tools
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y cmake ninja-build clang-18 lld-18 clang-tidy-18
-
-      - name: Restore dependency cache
-        uses: actions/cache@v4
+      - name: Restore container image cache
+        uses: actions/cache/restore@v5
         with:
-          path: build/linux-x64-clang-debug/_deps
-          key: manage-integration-${{ hashFiles('scripts/manage.py') }}
+          path: devcontainer.tar
+          key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
+          fail-on-cache-miss: true
+
+      - name: Load container image
+        run: podman load -i devcontainer.tar
 
       - name: Initialize template library
-        run: python3 scripts/manage.py init --name testLib
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/manage.py init --name testLib
 
       - name: Add second library
-        run: python3 scripts/manage.py add-library --name secondLib
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/manage.py add-library --name secondLib
 
       - name: Configure
-        run: cmake --preset linux-x64-clang-debug -DBUILD_DOCS=OFF
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            cmake --preset linux-x64-clang-debug
 
       - name: Build
-        run: cmake --build --preset linux-x64-clang-debug --parallel $(nproc)
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            cmake --build --preset linux-x64-clang-debug --parallel $(nproc)
+
+      - name: Build docs
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            bash -c "cmake --build --preset linux-x64-clang-debug --target Docs && cmake --build --preset linux-x64-clang-debug --target secondLibDocs"
 
       - name: Test
-        run: ctest --preset linux-x64-clang-debug --output-on-failure
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            ctest --preset linux-x64-clang-debug --output-on-failure
+
+      - name: Configure (coverage)
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            cmake --preset linux-x64-clang-debug -DENABLE_COVERAGE=ON
+
+      - name: Build coverage
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            cmake --build --preset linux-x64-clang-debug --target coverage --parallel $(nproc)

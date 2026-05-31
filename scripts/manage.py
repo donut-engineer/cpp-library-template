@@ -322,7 +322,7 @@ if(BUILD_DOCS AND DOXYGEN_FOUND)
     set(DOXYGEN_FULL_SIDEBAR NO)
     set(DOXYGEN_SEARCHENGINE NO)
 
-    doxygen_add_docs(Docs
+    doxygen_add_docs({camel}Docs
         "${{CMAKE_CURRENT_SOURCE_DIR}}/README.md"
         "${{CMAKE_CURRENT_SOURCE_DIR}}/docs"
         "${{CMAKE_CURRENT_SOURCE_DIR}}/include"

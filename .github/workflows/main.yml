@@ -18,9 +18,11 @@ jobs:
     uses: ./.github/workflows/format.yml
 
   python-utils:
+    needs: build-image
     uses: ./.github/workflows/python-utils.yml
 
   manage-integration:
+    needs: build-image
     uses: ./.github/workflows/manage-integration.yml
 
   linux-ubuntu-24-x64:
