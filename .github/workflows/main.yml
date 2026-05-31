@@ -20,6 +20,7 @@ jobs:
     uses: ./.github/workflows/format.yml
 
   python-utils:
+    needs: build-image
     uses: ./.github/workflows/python-utils.yml
 
   linux-ubuntu-24-x64:
