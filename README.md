@@ -1,8 +1,6 @@
 # cpp-library-template
 
-![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/linux-ubuntu-24-x64.yml/badge.svg?branch=develop)
-![Format](https://github.com/donut-engineer/cpp-library-template/actions/workflows/format.yml/badge.svg?branch=develop)
-![Docs CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/docs.yml/badge.svg?branch=develop)
+![CI](https://github.com/donut-engineer/cpp-library-template/actions/workflows/main.yml/badge.svg?branch=develop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-github--pages-blue)](https://donut-engineer.github.io/cpp-library-template/)
 
@@ -68,6 +66,36 @@ Each scaffolded library provides three build targets:
 
 ---
 
+## Consuming the Library
+
+After running `cmake --install`, link against the installed package from
+another CMake project:
+
+```cmake
+find_package(my-library REQUIRED)
+target_link_libraries(myTarget PRIVATE my-library::myLibrary)
+```
+
+Or consume it directly via FetchContent without installing:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    myLibrary
+    GIT_REPOSITORY https://github.com/your-org/your-library.git
+    GIT_TAG        v1.0.0
+)
+FetchContent_MakeAvailable(myLibrary)
+
+target_link_libraries(myTarget PRIVATE my-library::myLibrary)
+```
+
+Available imported targets: `my-library::myLibrary` (static),
+`my-library::myLibraryShared` (shared), `my-library::myLibraryInterface`
+(header-only).
+
+---
+
 ## Dependencies
 
 This template uses [cmake-library-support](https://github.com/donut-engineer/cmake-library-support) via FetchContent.
@@ -94,6 +122,8 @@ Requires **CMake 3.25+**, **Clang 18** or **GCC**, and **Ninja**.
 | `linux-x64-gcc-sanitizer-address` | Linux | x64 | GCC | Debug + ASan/UBSan |
 | `linux-x64-clang-sanitizer-thread` | Linux | x64 | Clang 18 | Debug + TSan/UBSan |
 | `linux-x64-gcc-sanitizer-thread` | Linux | x64 | GCC | Debug + TSan/UBSan |
+| `macos-x64-clang-debug` | macOS | x64 | Clang | Debug |
+| `macos-x64-clang-release` | macOS | x64 | Clang | Release |
 
 ### Common Commands
 
@@ -155,10 +185,12 @@ cmake --build build/linux-x64-clang-release --target yourLibraryNameDocs
 ## Developer Setup
 
 - [Linux x64 (Ubuntu 24.04)](docs/ubuntu24X64Setup.md)
+- [macOS x64](docs/macosX64Setup.md)
 - [Container environment (Podman)](docs/containerSetup.md)
 - [Windows cross-compilation](docs/windowsCrossCompileSetup.md)
 - [Coding standards](docs/standards.md)
 - [Deployment requirements](docs/deploymentRequirements.md)
+- [Architecture](docs/architecture.md)
 
 ---
 

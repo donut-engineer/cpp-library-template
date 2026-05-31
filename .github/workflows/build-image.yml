@@ -11,11 +11,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Restore container image cache
         id: image-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
