@@ -1,0 +1,26 @@
+name: Python Utilities
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    name: Test Python Utility Scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install pytest pytest-cov
+
+      - name: Run tests
+        run: pytest tests/python/ -v --cov=scripts --cov-report=term-missing
