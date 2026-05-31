@@ -1,0 +1,175 @@
+"""Tests for scripts/addLibrary.py — TDD: tests written before implementation."""
+
+import pytest
+from pathlib import Path
+from addLibrary import derive_names, add_library_command, main
+
+
+# ---------------------------------------------------------------------------
+# Round 1: derive_names — pure function, no I/O
+# ---------------------------------------------------------------------------
+
+class TestDeriveNames:
+    def test_camel_input(self):
+        n = derive_names("myLibrary")
+        assert n.camel == "myLibrary"
+        assert n.pascal == "MyLibrary"
+        assert n.kebab == "my-library"
+        assert n.upper == "MY_LIBRARY"
+
+    def test_pascal_input(self):
+        n = derive_names("MyLibrary")
+        assert n.camel == "myLibrary"
+        assert n.pascal == "MyLibrary"
+        assert n.kebab == "my-library"
+        assert n.upper == "MY_LIBRARY"
+
+    def test_kebab_input(self):
+        n = derive_names("my-library")
+        assert n.camel == "myLibrary"
+        assert n.pascal == "MyLibrary"
+        assert n.kebab == "my-library"
+        assert n.upper == "MY_LIBRARY"
+
+    def test_single_word_lowercase(self):
+        n = derive_names("foo")
+        assert n.camel == "foo"
+        assert n.pascal == "Foo"
+        assert n.kebab == "foo"
+        assert n.upper == "FOO"
+
+    def test_single_word_uppercase(self):
+        n = derive_names("FOO")
+        assert n.camel == "foo"
+        assert n.pascal == "Foo"
+        assert n.kebab == "foo"
+        assert n.upper == "FOO"
+
+    def test_three_word_camel(self):
+        n = derive_names("myAwesomeLib")
+        assert n.camel == "myAwesomeLib"
+        assert n.pascal == "MyAwesomeLib"
+        assert n.kebab == "my-awesome-lib"
+        assert n.upper == "MY_AWESOME_LIB"
+
+
+# ---------------------------------------------------------------------------
+# Round 2: add_library_command
+# ---------------------------------------------------------------------------
+
+class TestAddLibraryCommand:
+    @pytest.fixture
+    def root(self, tmp_path):
+        (tmp_path / "CMakeLists.txt").write_text("project(cpp-library-template)\n")
+        return tmp_path
+
+    def test_creates_library_directory(self, root):
+        add_library_command(root, "barBaz")
+        assert (root / "libs" / "barBaz").is_dir()
+
+    def test_creates_header_file(self, root):
+        add_library_command(root, "barBaz")
+        header = root / "libs" / "barBaz" / "include" / "barBaz" / "barBaz.hpp"
+        assert header.is_file()
+        content = header.read_text()
+        assert "namespace barBaz" in content
+        assert "class BarBaz" in content
+
+    def test_creates_version_hpp_in(self, root):
+        add_library_command(root, "barBaz")
+        version_in = root / "libs" / "barBaz" / "include" / "barBaz" / "version.hpp.in"
+        assert version_in.is_file()
+        assert "BAR_BAZ_VERSION_MAJOR" in version_in.read_text()
+
+    def test_creates_source_file(self, root):
+        add_library_command(root, "barBaz")
+        src = root / "libs" / "barBaz" / "src" / "barBaz.cpp"
+        assert src.is_file()
+        assert "barBaz/barBaz.hpp" in src.read_text()
+
+    def test_creates_src_cmake(self, root):
+        add_library_command(root, "barBaz")
+        cmake = root / "libs" / "barBaz" / "src" / "CMakeLists.txt"
+        assert cmake.is_file()
+        assert "barBaz.cpp" in cmake.read_text()
+
+    def test_creates_test_file(self, root):
+        add_library_command(root, "barBaz")
+        test = root / "libs" / "barBaz" / "tests" / "testBarBaz.cpp"
+        assert test.is_file()
+        content = test.read_text()
+        assert "BarBazTest" in content
+        assert "#include <gtest/gtest.h>" in content
+
+    def test_creates_tests_cmake(self, root):
+        add_library_command(root, "barBaz")
+        cmake = root / "libs" / "barBaz" / "tests" / "CMakeLists.txt"
+        assert cmake.is_file()
+        content = cmake.read_text()
+        assert "barBazTests" in content
+        assert "GTest::gtest_main" in content
+
+    def test_creates_library_cmake(self, root):
+        add_library_command(root, "barBaz")
+        cmake = root / "libs" / "barBaz" / "CMakeLists.txt"
+        assert cmake.is_file()
+        content = cmake.read_text()
+        assert "project(barBaz" in content
+        assert "bar-baz" in content
+
+    def test_creates_example_file(self, root):
+        add_library_command(root, "barBaz")
+        example = root / "libs" / "barBaz" / "examples" / "example.cpp"
+        assert example.is_file()
+        assert "barBaz/barBaz.hpp" in example.read_text()
+
+    def test_creates_examples_cmake(self, root):
+        add_library_command(root, "barBaz")
+        cmake = root / "libs" / "barBaz" / "examples" / "CMakeLists.txt"
+        assert cmake.is_file()
+        assert "barBaz" in cmake.read_text()
+
+    def test_creates_readme(self, root):
+        add_library_command(root, "barBaz")
+        readme = root / "libs" / "barBaz" / "README.md"
+        assert readme.is_file()
+        content = readme.read_text()
+        assert "barBaz" in content
+        assert "barBazShared" in content
+
+    def test_creates_docs_placeholder(self, root):
+        add_library_command(root, "barBaz")
+        assert (root / "libs" / "barBaz" / "docs" / ".gitkeep").is_file()
+
+    def test_updates_root_cmake(self, root):
+        add_library_command(root, "barBaz")
+        assert "add_subdirectory(libs/barBaz)" in (root / "CMakeLists.txt").read_text()
+
+    def test_does_not_duplicate_subdirectory_entry(self, root):
+        cmake = root / "CMakeLists.txt"
+        cmake.write_text(cmake.read_text() + "add_subdirectory(libs/barBaz)\n")
+        add_library_command(root, "barBaz")
+        assert (root / "CMakeLists.txt").read_text().count("add_subdirectory(libs/barBaz)") == 1
+
+    def test_does_not_overwrite_existing_library(self, root):
+        add_library_command(root, "barBaz")
+        with pytest.raises(RuntimeError, match="already exists"):
+            add_library_command(root, "barBaz")
+
+
+# ---------------------------------------------------------------------------
+# Round 3: main() CLI entry point
+# ---------------------------------------------------------------------------
+
+class TestMain:
+    @pytest.fixture
+    def root(self, tmp_path):
+        (tmp_path / "CMakeLists.txt").write_text("project(cpp-library-template)\n")
+        return tmp_path
+
+    def test_main_add_library(self, root, monkeypatch, capsys):
+        monkeypatch.chdir(root)
+        result = main(["--name", "barBaz"])
+        assert result == 0
+        assert (root / "libs" / "barBaz").is_dir()
+        assert "Created library 'barBaz'" in capsys.readouterr().out

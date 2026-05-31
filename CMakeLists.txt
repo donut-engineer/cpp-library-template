@@ -40,5 +40,3 @@ set(BUILD_EXAMPLES ${BUILD_EXAMPLES} CACHE BOOL "Build Examples")
 
 option(BUILD_DOCS "Build Documentation" ON)
 set(BUILD_DOCS ${BUILD_DOCS} CACHE BOOL "Build Documentation")
-
-add_subdirectory(libs/myLibrary)
