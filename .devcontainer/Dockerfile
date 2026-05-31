@@ -22,9 +22,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     llvm-18-runtime \
     libclang-rt-18-dev \
     gcovr \
-    python3 \
-    python3-pytest \
-    python3-pytest-cov \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace

@@ -11,21 +11,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Restore container image cache
-        uses: actions/cache/restore@v5
-        with:
-          path: devcontainer.tar
-          key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
-          fail-on-cache-miss: true
-
-      - name: Load container image
-        run: podman load -i devcontainer.tar
+      - name: Install test dependencies
+        run: pip install pytest pytest-cov --break-system-packages
 
       - name: Run tests
-        run: |
-          podman run --rm \
-            --volume "${{ github.workspace }}:/workspace:z" \
-            devcontainer:ci \
-            pytest tests/python/ -v --cov=scripts --cov-report=term-missing --cov-fail-under=100
+        run: pytest tests/python/ -v --cov=scripts --cov-report=term-missing --cov-fail-under=100
