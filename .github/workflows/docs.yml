@@ -56,7 +56,7 @@ jobs:
             .
 
       - name: Upload documentation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-docs
           path: my-library-docs.tar.gz
