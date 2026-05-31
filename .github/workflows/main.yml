@@ -20,6 +20,9 @@ jobs:
   python-utils:
     uses: ./.github/workflows/python-utils.yml
 
+  manage-integration:
+    uses: ./.github/workflows/manage-integration.yml
+
   linux-ubuntu-24-x64:
     needs: build-image
     uses: ./.github/workflows/linux-ubuntu-24-x64.yml

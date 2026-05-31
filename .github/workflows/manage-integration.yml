@@ -1,0 +1,40 @@
+name: Manage Script Integration Test
+
+on:
+  workflow_call:
+
+jobs:
+  integration:
+    name: Build after manage.py init + add-library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y cmake ninja-build clang-18 lld-18 clang-tidy-18
+
+      - name: Restore dependency cache
+        uses: actions/cache@v4
+        with:
+          path: build/linux-x64-clang-debug/_deps
+          key: manage-integration-${{ hashFiles('scripts/manage.py') }}
+
+      - name: Initialize template library
+        run: python3 scripts/manage.py init --name testLib
+
+      - name: Add second library
+        run: python3 scripts/manage.py add-library --name secondLib
+
+      - name: Configure
+        run: cmake --preset linux-x64-clang-debug -DBUILD_DOCS=OFF
+
+      - name: Build
+        run: cmake --build --preset linux-x64-clang-debug --parallel $(nproc)
+
+      - name: Test
+        run: ctest --preset linux-x64-clang-debug --output-on-failure
