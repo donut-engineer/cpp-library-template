@@ -28,6 +28,13 @@ jobs:
       - name: Load container image
         run: podman load -i devcontainer.tar
 
+      - name: Scaffold library
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name myLibrary
+
       - name: Configure
         run: |
           podman run --rm \
@@ -40,7 +47,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build build/linux-x64-clang-release --target Docs
+            cmake --build build/linux-x64-clang-release --target myLibraryDocs
 
       - name: Install Documentation
         run: |

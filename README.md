@@ -44,31 +44,25 @@ Everything you need to ship a production-quality C++ library — configured and 
 
 ## Using This Template
 
-To start a new library, copy this repo and do a find-and-replace across all files:
+Clone the repo, then scaffold your first library:
 
-| Find | Replace with | Used for |
-|---|---|---|
-| `myLibrary` | `yourLibraryName` | CMake targets, source files, namespaces |
-| `my-library` | `your-library-name` | Packages, install paths, CI artifact names |
-| `MyLibrary` | `YourLibraryName` | Version macros, dev container name |
-| `MY_LIBRARY_` | `YOUR_LIBRARY_` | C++ preprocessor macros |
+```bash
+python3 scripts/addLibrary.py --name yourLibraryName
+```
 
-Then rename:
-- `include/myLibrary/` → `include/yourLibraryName/`
-- `src/myLibrary.cpp` → `src/yourLibraryName.cpp`
-- `tests/testMyLibrary.cpp` → `tests/testYourLibraryName.cpp`
+This generates the full library skeleton under `libs/yourLibraryName/` and registers it in `CMakeLists.txt`. To add more libraries later, run the same command with a different name.
 
 ---
 
 ## Library Targets
 
-Three build targets are provided out of the box:
+Each scaffolded library provides three build targets:
 
 | Target | Type | Use case |
 |---|---|---|
-| `myLibrary` | Static (`.a` / `.lib`) | Link at compile time; no runtime dependency |
-| `myLibraryShared` | Shared (`.so` / `.dll`) | Runtime linking; versioned with SOVERSION |
-| `myLibraryInterface` | Interface (header-only) | Include-only; no compiled artifact needed |
+| `yourLibraryName` | Static (`.a` / `.lib`) | Link at compile time; no runtime dependency |
+| `yourLibraryNameShared` | Shared (`.so` / `.dll`) | Runtime linking; versioned with SOVERSION |
+| `yourLibraryNameInterface` | Interface (header-only) | Include-only; no compiled artifact needed |
 
 ---
 
@@ -171,8 +165,8 @@ cpack --preset linux-x64-clang-release   # → my-library-clang-<version>-Linux-
 cmake --preset linux-x64-gcc-release
 cpack --preset linux-x64-gcc-release     # → my-library-gnu-<version>-Linux-x86_64.tar.gz
 
-# Documentation (requires doxygen)
-cmake --build build/linux-x64-clang-release --target Docs
+# Documentation (requires doxygen; target name is <libraryName>Docs)
+cmake --build build/linux-x64-clang-release --target yourLibraryNameDocs
 ```
 
 ### CMake Options

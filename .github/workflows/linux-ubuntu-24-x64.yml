@@ -75,11 +75,18 @@ jobs:
       - name: Load container image
         run: podman load -i devcontainer.tar
 
+      - name: Scaffold library
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name myLibrary
+
       - name: Restore dependency cache
         uses: actions/cache@v5
         with:
           path: build/${{ matrix.preset }}/_deps
-          key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('libs/myLibrary/tests/CMakeLists.txt') }}
+          key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('CMakeLists.txt', 'scripts/addLibrary.py') }}
 
       - name: Configure (${{ matrix.preset }})
         run: |
