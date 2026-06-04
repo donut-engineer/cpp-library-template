@@ -296,9 +296,9 @@ endif()
 """
 
 _EXAMPLES_CMAKE_TEMPLATE = """\
-add_executable(example example.cpp)
+add_executable({camel}Example example.cpp)
 
-target_link_libraries(example
+target_link_libraries({camel}Example
     PRIVATE
         {camel}
 )
