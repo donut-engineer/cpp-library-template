@@ -285,7 +285,9 @@ gtest_add_tests(TARGET {camel}Tests)
 
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET {camel}Tests)
-    add_coverage_report_target(TEST_TARGET {camel}Tests)
+    if(NOT TARGET coverage)
+        add_coverage_report_target(TEST_TARGET {camel}Tests)
+    endif()
 endif()
 
 if(ENABLE_ASAN)

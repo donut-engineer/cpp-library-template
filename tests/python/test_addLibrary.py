@@ -158,6 +158,21 @@ class TestAddLibraryCommand:
         with pytest.raises(RuntimeError, match="already exists"):
             add_library_command(root, "barBaz")
 
+    def test_tests_cmake_coverage_guard(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
+        assert "if(NOT TARGET coverage)" in cmake
+
+    def test_multiple_libraries_no_cmake_target_collision(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake1 = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
+        cmake2 = (root / "libs" / "quxQuux" / "tests" / "CMakeLists.txt").read_text()
+        assert "if(NOT TARGET coverage)" in cmake1
+        assert "if(NOT TARGET coverage)" in cmake2
+        assert "barBazExample.cpp" not in cmake2
+        assert "quxQuuxExample.cpp" not in cmake1
+
 
 # ---------------------------------------------------------------------------
 # Round 3: main() CLI entry point
