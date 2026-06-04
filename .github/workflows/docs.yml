@@ -7,12 +7,18 @@ on:
         description: Deploy generated docs to GitHub Pages
         type: boolean
         default: false
+      is_dev_page:
+        description: Deploy to the dev/ subdirectory instead of the root
+        type: boolean
+        default: false
 
 jobs:
   docs:
     name: Generate Doxygen Documentation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -62,26 +68,38 @@ jobs:
           path: my-library-docs.tar.gz
           if-no-files-found: error
 
-      - name: Upload GitHub Pages artifact
+      - name: Stage Pages
         if: inputs.deploy_pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library
+        run: |
+          mkdir -p "${{ github.workspace }}/_staging/api"
+          mkdir -p "${{ github.workspace }}/_staging/assets"
+          if [ "${{ inputs.is_dev_page }}" = "true" ]; then
+            cp "${{ github.workspace }}/pages/dev/index.html" \
+               "${{ github.workspace }}/_staging/index.html"
+          else
+            cp "${{ github.workspace }}/pages/index.html" \
+               "${{ github.workspace }}/_staging/index.html"
+          fi
+          cp -r "${{ github.workspace }}/pages/assets/." \
+            "${{ github.workspace }}/_staging/assets/"
+          cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library/." \
+            "${{ github.workspace }}/_staging/api/"
 
-  deploy:
-    name: Deploy to GitHub Pages
-    runs-on: ubuntu-24.04
-    needs: docs
-    if: inputs.deploy_pages
-    timeout-minutes: 5
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
+      - name: Set deployment destination
+        if: inputs.deploy_pages
+        id: set-dest
+        run: |
+          if [ "${{ inputs.is_dev_page }}" = "true" ]; then
+            echo "dir=dev" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
 
-    steps:
       - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        if: inputs.deploy_pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _staging
+          destination_dir: ${{ steps.set-dest.outputs.dir }}
+          keep_files: true

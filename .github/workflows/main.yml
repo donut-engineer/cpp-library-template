@@ -6,6 +6,8 @@ on:
       - develop
       - release
   push:
+    branches:
+      - develop
     tags:
       - 'v*'
 
@@ -30,11 +32,10 @@ jobs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
     with:
-      deploy_pages: ${{ github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release' }}
+      deploy_pages: ${{ (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') || github.ref == 'refs/heads/develop' }}
+      is_dev_page: ${{ github.ref == 'refs/heads/develop' }}
     permissions:
-      contents: read
-      pages: write
-      id-token: write
+      contents: write
     secrets: inherit
 
   release:
