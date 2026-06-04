@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- GCC compiler support with `linux-x64-gcc-debug` and `linux-x64-gcc-release` presets; both run tests and coverage.
+- LLVM source-based code coverage target (`cmake --build . --target coverage`) for Clang builds; gcovr-based coverage for GCC builds.
+- GCC release packages produced separately from Clang; package names include a compiler tag (`my-library-clang-*` / `my-library-gnu-*`) to prevent filename collisions.
+- `LICENSE` (MIT).
+- `CONTRIBUTING.md` with template-usage guide and upstream contribution workflow.
+- `SECURITY.md` with supported-versions policy and vulnerability reporting instructions.
+- `.github/PULL_REQUEST_TEMPLATE.md` with summary, change-type, testing, and checklist sections.
 - `scripts/addLibrary.py` — single-purpose script that scaffolds a complete C++ library skeleton under `libs/<name>/` (header, source, tests, examples, docs, CMake, README, version header) and registers it in the root `CMakeLists.txt`; replaces the previous `manage.py` approach.
 - `tests/python/test_addLibrary.py` — 22 pytest tests for `addLibrary.py`, written test-first following Red-Green-Refactor TDD; enforces 100% line coverage via `--cov-fail-under=100`.
 - `.github/workflows/python-utils.yml` reusable GitHub Actions workflow that runs the Python test suite on every PR; integrated into `main.yml`.

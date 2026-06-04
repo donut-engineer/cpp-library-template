@@ -83,6 +83,8 @@ jobs:
             python3 scripts/addLibrary.py --name myLibrary
 
       - name: Restore dependency cache
+        # addLibrary.py is included in the hash because it generates tests/CMakeLists.txt,
+        # which declares the googletest FetchContent dependency and its pinned version.
         uses: actions/cache@v5
         with:
           path: build/${{ matrix.preset }}/_deps
