@@ -119,7 +119,7 @@ class TestAddLibraryCommand:
 
     def test_creates_example_file(self, root):
         add_library_command(root, "barBaz")
-        example = root / "libs" / "barBaz" / "examples" / "example.cpp"
+        example = root / "libs" / "barBaz" / "examples" / "barBazExample.cpp"
         assert example.is_file()
         assert "barBaz/barBaz.hpp" in example.read_text()
 
@@ -127,7 +127,9 @@ class TestAddLibraryCommand:
         add_library_command(root, "barBaz")
         cmake = root / "libs" / "barBaz" / "examples" / "CMakeLists.txt"
         assert cmake.is_file()
-        assert "barBaz" in cmake.read_text()
+        content = cmake.read_text()
+        assert "barBazExample" in content
+        assert "barBazExample.cpp" in content
 
     def test_creates_readme(self, root):
         add_library_command(root, "barBaz")

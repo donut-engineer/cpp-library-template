@@ -296,7 +296,7 @@ endif()
 """
 
 _EXAMPLES_CMAKE_TEMPLATE = """\
-add_executable({camel}Example example.cpp)
+add_executable({camel}Example {camel}Example.cpp)
 
 target_link_libraries({camel}Example
     PRIVATE
@@ -366,7 +366,7 @@ def add_library_command(
     _write("src/CMakeLists.txt", _SRC_CMAKE_TEMPLATE.format(**ctx))
     _write(f"tests/test{dst.pascal}.cpp", _TEST_TEMPLATE.format(**ctx))
     _write("tests/CMakeLists.txt", _TESTS_CMAKE_TEMPLATE.format(**ctx))
-    _write("examples/example.cpp", _EXAMPLE_TEMPLATE.format(**ctx))
+    _write(f"examples/{dst.camel}Example.cpp", _EXAMPLE_TEMPLATE.format(**ctx))
     _write("examples/CMakeLists.txt", _EXAMPLES_CMAKE_TEMPLATE.format(**ctx))
     _write("README.md", _README_TEMPLATE.format(**ctx))
     _write("docs/.gitkeep", "")
