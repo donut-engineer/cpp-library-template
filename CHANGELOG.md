@@ -47,7 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Windows CI workflow now expects `.zip` package artifact instead of `.tar.gz`.
-- `version.hpp.in` moved out of `include/` so the template is not installed as a public header; generated `include/myLibrary/version.hpp` is now git-ignored.
 - `CONTRIBUTING.md` coverage command referenced the non-existent preset `linux-x64-debug`; corrected to `linux-x64-clang-debug`.
 - `README.md` template rename instructions referenced `cmake/my-library-config.cmake.in`, which is generated internally by `cmake-library-support` and does not exist in the repository; the instruction has been removed.
 - `MyLibrary` placeholder destructor declared `virtual` without any polymorphic intent, adding an unnecessary vtable pointer; `virtual` removed.
