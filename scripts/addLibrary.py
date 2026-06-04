@@ -328,6 +328,108 @@ MIT — see [LICENSE](../../LICENSE).
 
 
 # ---------------------------------------------------------------------------
+# Workflow updaters
+# ---------------------------------------------------------------------------
+
+_WF_VOLUME = '            --volume "${{ github.workspace }}:/workspace:z" \\\n'
+_WF_CONTAINER = "            devcontainer:ci \\\n"
+
+
+def _insert_after_last(text: str, marker: str, new_content: str) -> str:
+    idx = text.rfind(marker)
+    if idx == -1:
+        return text
+    line_end = text.index("\n", idx) + 1
+    return text[:line_end] + new_content + text[line_end:]
+
+
+def _append_to_line(text: str, marker: str, suffix: str) -> str:
+    idx = text.find(marker)
+    if idx == -1:
+        return text
+    line_end = text.index("\n", idx)
+    return text[:line_end] + suffix + text[line_end:]
+
+
+def _podman_scaffold_run(camel: str) -> str:
+    return (
+        "          podman run --rm \\\n"
+        + _WF_VOLUME
+        + _WF_CONTAINER
+        + f"            python3 scripts/addLibrary.py --name {camel}\n"
+    )
+
+
+def _podman_coverage_run(camel: str) -> str:
+    return (
+        "          podman run --rm \\\n"
+        + _WF_VOLUME
+        + _WF_CONTAINER
+        + "            cmake --build --preset ${{ matrix.preset }} --target "
+        + f"{camel}Coverage --parallel 16\n"
+    )
+
+
+def _artifact_path_line(kebab: str) -> str:
+    return (
+        "            build/${{ matrix.preset }}/"
+        + f"{kebab}-*.${{{{ matrix.package_ext }}}}\n"
+    )
+
+
+def _update_workflows(root: Path, dst: Names) -> list[str]:
+    workflows = root / ".github" / "workflows"
+    if not workflows.is_dir():
+        return []
+
+    updated: list[str] = []
+
+    def _patch(name: str, transform) -> None:
+        path = workflows / name
+        if not path.is_file():
+            return
+        text = path.read_text(encoding="utf-8")
+        new_text = transform(text)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+            updated.append(f".github/workflows/{name} (updated)")
+
+    def _update_format(text: str) -> str:
+        return _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+
+    def _update_linux(text: str) -> str:
+        text = _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+        text = _insert_after_last(text, "Coverage --parallel 16", _podman_coverage_run(dst.camel))
+        text = _insert_after_last(text, "build/${{ matrix.preset }}/", _artifact_path_line(dst.kebab))
+        return text
+
+    def _update_macos(text: str) -> str:
+        text = _insert_after_last(
+            text,
+            "scripts/addLibrary.py --name ",
+            f"          python3 scripts/addLibrary.py --name {dst.camel}\n",
+        )
+        text = _insert_after_last(text, "build/${{ matrix.preset }}/", _artifact_path_line(dst.kebab))
+        return text
+
+    def _update_docs(text: str) -> str:
+        text = _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+        text = _append_to_line(
+            text,
+            "cmake --build build/linux-x64-clang-release --target",
+            f" {dst.camel}Docs",
+        )
+        return text
+
+    _patch("format.yml", _update_format)
+    _patch("linux-ubuntu-24-x64.yml", _update_linux)
+    _patch("macos-x64.yml", _update_macos)
+    _patch("docs.yml", _update_docs)
+
+    return updated
+
+
+# ---------------------------------------------------------------------------
 # Scaffolding
 # ---------------------------------------------------------------------------
 
@@ -378,6 +480,8 @@ def add_library_command(
         cmake_text += new_line
         root_cmake.write_text(cmake_text, encoding="utf-8")
         created.append("CMakeLists.txt (updated)")
+
+    created.extend(_update_workflows(root, dst))
 
     return created
 

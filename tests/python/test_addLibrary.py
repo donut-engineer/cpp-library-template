@@ -176,7 +176,169 @@ class TestAddLibraryCommand:
 
 
 # ---------------------------------------------------------------------------
-# Round 3: main() CLI entry point
+# Round 3: update_workflows
+# ---------------------------------------------------------------------------
+
+_FORMAT_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+"""
+
+_LINUX_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Build coverage
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            cmake --build --preset ${{ matrix.preset }} --target myLibraryCoverage --parallel 16
+
+      - name: Upload package artifacts
+        with:
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+"""
+
+_MACOS_YML = """\
+      - name: Scaffold libraries
+        run: |
+          python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Upload package artifacts
+        with:
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+"""
+
+_DOCS_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Generate Documentation
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            cmake --build build/linux-x64-clang-release --target myLibraryDocs
+"""
+
+
+class TestUpdateWorkflows:
+    @pytest.fixture
+    def root(self, tmp_path):
+        (tmp_path / "CMakeLists.txt").write_text("project(cpp-library-template)\n")
+        (tmp_path / ".github" / "workflows").mkdir(parents=True)
+        return tmp_path
+
+    def _write(self, root, name, content):
+        (root / ".github" / "workflows" / name).write_text(content)
+
+    def _read(self, root, name):
+        return (root / ".github" / "workflows" / name).read_text()
+
+    # format.yml
+    def test_format_yml_scaffold_added(self, root):
+        self._write(root, "format.yml", _FORMAT_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "format.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+        assert content.index("myLibrary") < content.index("barBaz")
+
+    def test_format_yml_scaffold_is_full_podman_block(self, root):
+        self._write(root, "format.yml", _FORMAT_YML)
+        add_library_command(root, "barBaz")
+        lines = self._read(root, "format.yml").splitlines()
+        baz_idx = next(i for i, l in enumerate(lines) if "barBaz" in l and "addLibrary" in l)
+        assert "podman run --rm" in lines[baz_idx - 3]
+
+    # linux-ubuntu-24-x64.yml
+    def test_linux_yml_scaffold_added(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+
+    def test_linux_yml_coverage_target_added(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "barBazCoverage --parallel 16" in content
+        assert content.index("myLibraryCoverage") < content.index("barBazCoverage")
+
+    def test_linux_yml_coverage_is_full_podman_block(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        lines = self._read(root, "linux-ubuntu-24-x64.yml").splitlines()
+        baz_idx = next(i for i, l in enumerate(lines) if "barBazCoverage" in l)
+        assert "podman run --rm" in lines[baz_idx - 3]
+
+    def test_linux_yml_artifact_path_added(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "bar-baz-*.${{ matrix.package_ext }}" in content
+        assert content.index("my-library-") < content.index("bar-baz-")
+
+    # macos-x64.yml
+    def test_macos_yml_scaffold_added(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "macos-x64.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+        assert content.index("myLibrary") < content.index("barBaz")
+
+    def test_macos_yml_scaffold_is_simple_line_not_podman(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        lines = self._read(root, "macos-x64.yml").splitlines()
+        baz_line = next(l for l in lines if "barBaz" in l and "addLibrary" in l)
+        assert "podman" not in baz_line
+
+    def test_macos_yml_artifact_path_added(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "macos-x64.yml")
+        assert "bar-baz-*.${{ matrix.package_ext }}" in content
+
+    # docs.yml
+    def test_docs_yml_scaffold_added(self, root):
+        self._write(root, "docs.yml", _DOCS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "docs.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+
+    def test_docs_yml_docs_target_appended(self, root):
+        self._write(root, "docs.yml", _DOCS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "docs.yml")
+        assert "myLibraryDocs barBazDocs" in content
+
+    # Graceful handling
+    def test_no_github_dir_does_not_fail(self, root):
+        import shutil
+        shutil.rmtree(root / ".github")
+        add_library_command(root, "barBaz")
+
+    def test_missing_workflow_files_does_not_fail(self, root):
+        add_library_command(root, "barBaz")
+
+
+# ---------------------------------------------------------------------------
+# Round 5: main() CLI entry point
 # ---------------------------------------------------------------------------
 
 class TestMain:
