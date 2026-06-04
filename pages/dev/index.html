@@ -149,7 +149,7 @@
         </article>
         <article>
           <h3>Ready-to-Use Project Page</h3>
-          <p>This template ships with a GitHub Pages landing page. Run <code>scripts/customize.py</code> once to personalize it, then every release automatically deploys your project page alongside the API docs.</p>
+          <p>This template ships with a GitHub Pages landing page and dev preview page. Both deploy automatically via CI — the release page on every tagged release, the dev page on every push to the develop branch.</p>
         </article>
         <article>
           <h3>Containerized CI/CD</h3>
@@ -160,27 +160,18 @@
 
     <section>
       <h2>Quick Start</h2>
-      <p>Copy this repo and do a find-and-replace across all files:</p>
-      <figure>
-        <table>
-          <thead>
-            <tr><th>Find</th><th>Replace with</th><th>Used for</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>myLibrary</code></td><td><code>yourLibraryName</code></td><td>CMake targets, source files, namespaces</td></tr>
-            <tr><td><code>my-library</code></td><td><code>your-library-name</code></td><td>Packages, install paths, CI artifact names</td></tr>
-            <tr><td><code>MyLibrary</code></td><td><code>YourLibraryName</code></td><td>Version macros, DevContainer</td></tr>
-            <tr><td><code>MY_LIBRARY_</code></td><td><code>YOUR_LIBRARY_</code></td><td>C++ preprocessor macros</td></tr>
-          </tbody>
-        </table>
-      </figure>
-      <p>Then rename these files and directories:</p>
+      <p>Clone the template and run the scaffold script with your library name:</p>
+      <pre><code>python3 scripts/addLibrary.py --name yourLibraryName</code></pre>
+      <p>This creates everything under <code>libs/yourLibraryName/</code> and registers it in the root <code>CMakeLists.txt</code>:</p>
       <ul>
-        <li><code>MyLibraryDevContainer</code> → <code>YourLibraryNameDevContainer</code></li>
-        <li><code>include/myLibrary/</code> → <code>include/yourLibraryName/</code></li>
-        <li><code>src/myLibrary.cpp</code> → <code>src/yourLibraryName.cpp</code></li>
-        <li><code>tests/testMyLibrary.cpp</code> → <code>tests/testYourLibraryName.cpp</code></li>
+        <li><code>include/yourLibraryName/yourLibraryName.hpp</code> — public header</li>
+        <li><code>include/yourLibraryName/version.hpp.in</code> — version macros</li>
+        <li><code>src/yourLibraryName.cpp</code> — static and shared library source</li>
+        <li><code>tests/testYourLibraryName.cpp</code> — GTest placeholder</li>
+        <li><code>examples/example.cpp</code> — usage example</li>
+        <li><code>CMakeLists.txt</code> — library build, docs, install, and packaging rules</li>
       </ul>
+      <p>Run the script again with a different name to add more libraries to the same repo.</p>
     </section>
 
     <section>
