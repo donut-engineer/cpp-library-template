@@ -40,9 +40,9 @@ jobs:
     uses: ./.github/workflows/docs.yml
     with:
       deploy_pages: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') }}
-      is_dev_page: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
     permissions:
-      contents: write
+      pages: write
+      id-token: write
     secrets: inherit
 
   release:

@@ -7,18 +7,12 @@ on:
         description: Deploy generated docs to GitHub Pages
         type: boolean
         default: false
-      is_dev_page:
-        description: Deploy to the dev/ subdirectory instead of the root
-        type: boolean
-        default: false
 
 jobs:
   docs:
     name: Generate Doxygen Documentation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: write
 
     steps:
       - name: Checkout
@@ -78,36 +72,50 @@ jobs:
       - name: Stage Pages
         if: inputs.deploy_pages
         run: |
-          mkdir -p "${{ github.workspace }}/_staging/api"
+          mkdir -p "${{ github.workspace }}/_staging/dev"
           mkdir -p "${{ github.workspace }}/_staging/assets"
-          cp "${{ github.workspace }}/pages/index.html" \
-             "${{ github.workspace }}/_staging/index.html"
-          if [ "${{ inputs.is_dev_page }}" = "true" ]; then
-            sed -i 's|<title>cpp-library-template</title>|<title>cpp-library-template (dev)</title>|' \
-              "${{ github.workspace }}/_staging/index.html"
-            sed -i 's|<main class="container">|<main class="container">\n    <div role="alert">\n      <strong>Development Preview</strong> \&mdash; This page reflects the latest state of the\n      <code>develop</code> branch and may contain unreleased changes.\n      See the <a href="../">release page</a> for the latest stable version.\n    </div>|' \
-              "${{ github.workspace }}/_staging/index.html"
-          fi
+          mkdir -p "${{ github.workspace }}/_staging/api"
           cp -r "${{ github.workspace }}/pages/assets/." \
             "${{ github.workspace }}/_staging/assets/"
           cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library/." \
             "${{ github.workspace }}/_staging/api/"
+          cp "${{ github.workspace }}/pages/index.html" \
+             "${{ github.workspace }}/_staging/index.html"
+          cp "${{ github.workspace }}/pages/index.html" \
+             "${{ github.workspace }}/_staging/dev/index.html"
+          sed -i \
+            's|<title>cpp-library-template</title>|<title>cpp-library-template (dev)</title>|' \
+            "${{ github.workspace }}/_staging/dev/index.html"
+          sed -i \
+            's|href="api/"|href="../api/"|g' \
+            "${{ github.workspace }}/_staging/dev/index.html"
+          sed -i \
+            's|src="assets/|src="../assets/|g' \
+            "${{ github.workspace }}/_staging/dev/index.html"
+          sed -i \
+            's|<main class="container">|<main class="container">\n    <div role="alert">\n      <strong>Development Preview</strong> \&mdash; This page reflects the latest state of the\n      <code>develop</code> branch and may contain unreleased changes.\n      See the <a href="../">release page</a> for the latest stable version.\n    </div>|' \
+            "${{ github.workspace }}/_staging/dev/index.html"
 
-      - name: Set deployment destination
+      - name: Upload GitHub Pages artifact
         if: inputs.deploy_pages
-        id: set-dest
-        run: |
-          if [ "${{ inputs.is_dev_page }}" = "true" ]; then
-            echo "dir=dev" >> "$GITHUB_OUTPUT"
-          else
-            echo "dir=." >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Deploy to GitHub Pages
-        if: inputs.deploy_pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: _staging
-          destination_dir: ${{ steps.set-dest.outputs.dir }}
-          keep_files: true
+          path: _staging
+
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-24.04
+    needs: docs
+    if: inputs.deploy_pages
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
