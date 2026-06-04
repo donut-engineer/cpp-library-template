@@ -80,12 +80,13 @@ jobs:
         run: |
           mkdir -p "${{ github.workspace }}/_staging/api"
           mkdir -p "${{ github.workspace }}/_staging/assets"
+          cp "${{ github.workspace }}/pages/index.html" \
+             "${{ github.workspace }}/_staging/index.html"
           if [ "${{ inputs.is_dev_page }}" = "true" ]; then
-            cp "${{ github.workspace }}/pages/dev/index.html" \
-               "${{ github.workspace }}/_staging/index.html"
-          else
-            cp "${{ github.workspace }}/pages/index.html" \
-               "${{ github.workspace }}/_staging/index.html"
+            sed -i 's|<title>cpp-library-template</title>|<title>cpp-library-template (dev)</title>|' \
+              "${{ github.workspace }}/_staging/index.html"
+            sed -i 's|<main class="container">|<main class="container">\n    <div role="alert">\n      <strong>Development Preview</strong> \&mdash; This page reflects the latest state of the\n      <code>develop</code> branch and may contain unreleased changes.\n      See the <a href="../">release page</a> for the latest stable version.\n    </div>|' \
+              "${{ github.workspace }}/_staging/index.html"
           fi
           cp -r "${{ github.workspace }}/pages/assets/." \
             "${{ github.workspace }}/_staging/assets/"
