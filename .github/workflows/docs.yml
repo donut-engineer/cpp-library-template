@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Restore container image cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
@@ -33,6 +33,13 @@ jobs:
 
       - name: Load container image
         run: podman load -i devcontainer.tar
+
+      - name: Scaffold library
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name myLibrary
 
       - name: Configure
         run: |
@@ -46,7 +53,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build build/linux-x64-clang-release --target Docs
+            cmake --build build/linux-x64-clang-release --target myLibraryDocs
 
       - name: Install Documentation
         run: |
@@ -62,7 +69,7 @@ jobs:
             .
 
       - name: Upload documentation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-docs
           path: my-library-docs.tar.gz

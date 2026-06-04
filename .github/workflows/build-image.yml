@@ -7,15 +7,15 @@ jobs:
   build-image:
     name: Build Dev Container Image
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Restore container image cache
         id: image-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}

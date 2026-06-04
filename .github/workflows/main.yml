@@ -19,6 +19,10 @@ jobs:
     needs: build-image
     uses: ./.github/workflows/format.yml
 
+  python-utils:
+    needs: build-image
+    uses: ./.github/workflows/python-utils.yml
+
   linux-ubuntu-24-x64:
     needs: build-image
     uses: ./.github/workflows/linux-ubuntu-24-x64.yml
@@ -28,12 +32,15 @@ jobs:
       create_release: ${{ github.ref_type == 'tag' }}
     secrets: inherit
 
+  macos-x64:
+    uses: ./.github/workflows/macos-x64.yml
+
   docs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
     with:
-      deploy_pages: ${{ (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') || github.ref == 'refs/heads/develop' }}
-      is_dev_page: ${{ github.ref == 'refs/heads/develop' }}
+      deploy_pages: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') }}
+      is_dev_page: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
     permissions:
       contents: write
     secrets: inherit
@@ -41,7 +48,7 @@ jobs:
   release:
     name: Create GitHub Release
     runs-on: ubuntu-24.04
-    needs: [linux-ubuntu-24-x64, docs]
+    needs: [linux-ubuntu-24-x64, macos-x64, docs]
     if: github.ref_type == 'tag'
     timeout-minutes: 5
     permissions:
@@ -49,7 +56,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Download all package artifacts
         uses: actions/download-artifact@v4

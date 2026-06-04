@@ -1,0 +1,67 @@
+name: macOS x64
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    name: ${{ matrix.preset }}
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: macos-x64-clang-debug
+            run_tests: true
+            package: false
+            package_ext: ""
+          - preset: macos-x64-clang-release
+            run_tests: true
+            package: true
+            package_ext: tar.gz
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: brew install cmake ninja llvm doxygen gcovr
+
+      - name: Add LLVM to PATH
+        run: echo "$(brew --prefix llvm)/bin" >> $GITHUB_PATH
+
+      - name: Scaffold library
+        run: python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Restore dependency cache
+        uses: actions/cache@v5
+        with:
+          path: build/${{ matrix.preset }}/_deps
+          key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('CMakeLists.txt', 'scripts/addLibrary.py') }}
+
+      - name: Configure (${{ matrix.preset }})
+        run: cmake --preset ${{ matrix.preset }} -DBUILD_EXAMPLES=ON
+
+      - name: Build (${{ matrix.preset }})
+        run: cmake --build --preset ${{ matrix.preset }} --parallel $(sysctl -n hw.logicalcpu)
+
+      - name: Test (${{ matrix.preset }})
+        if: matrix.run_tests
+        run: ctest --preset ${{ matrix.preset }} --output-on-failure
+
+      - name: Install (${{ matrix.preset }})
+        run: cmake --install build/${{ matrix.preset }}
+
+      - name: Package (${{ matrix.preset }})
+        if: matrix.package
+        run: cpack --preset ${{ matrix.preset }}
+
+      - name: Upload package artifacts
+        if: matrix.package
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+          if-no-files-found: error
