@@ -136,7 +136,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+          path: build/${{ matrix.preset }}/*.${{ matrix.package_ext }}
           if-no-files-found: error
 
       - name: Configure (${{ matrix.preset }} with coverage)
