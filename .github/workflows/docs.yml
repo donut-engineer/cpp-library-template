@@ -28,12 +28,16 @@ jobs:
       - name: Load container image
         run: podman load -i devcontainer.tar
 
-      - name: Scaffold library
+      - name: Scaffold libraries
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             python3 scripts/addLibrary.py --name myLibrary
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name anotherLibrary
 
       - name: Configure
         run: |
@@ -47,7 +51,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build build/linux-x64-clang-release --target myLibraryDocs
+            cmake --build build/linux-x64-clang-release --target myLibraryDocs anotherLibraryDocs
 
       - name: Install Documentation
         run: |
@@ -58,15 +62,15 @@ jobs:
 
       - name: Package Documentation
         run: |
-          tar -czf "${{ github.workspace }}/my-library-docs.tar.gz" \
-            -C "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library" \
+          tar -czf "${{ github.workspace }}/docs.tar.gz" \
+            -C "${{ github.workspace }}/install/linux-x64-clang-release/share/doc" \
             .
 
       - name: Upload documentation artifact
         uses: actions/upload-artifact@v7
         with:
           name: packages-docs
-          path: my-library-docs.tar.gz
+          path: docs.tar.gz
           if-no-files-found: error
 
       - name: Stage Pages
@@ -78,7 +82,7 @@ jobs:
              "${{ github.workspace }}/_staging/index.html"
           cp -r "${{ github.workspace }}/pages/assets/." \
             "${{ github.workspace }}/_staging/assets/"
-          cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library/." \
+          cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/." \
             "${{ github.workspace }}/_staging/api/"
 
       - name: Upload GitHub Pages artifact
