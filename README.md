@@ -14,7 +14,7 @@ Everything you need to ship a production-quality C++ library — configured and 
 
 **Build system**
 - CMake 3.25+ with Ninja and `CMakePresets.json` — no manual configure flags
-- 8 presets covering Linux x64, ARM64 (cross), and Windows x64 (cross) in Debug/Release
+- Presets covering Linux x64 (Clang 18 and GCC), macOS x64, ARM64 cross-compilation, and Windows x64 cross-compilation — all in Debug and Release variants
 - Dual-compiler support: Clang 18 and GCC, each with their own preset and CI job
 - Three library output types: static (`.a`/`.lib`), shared (`.so`/`.dll`), and header-only interface
 
