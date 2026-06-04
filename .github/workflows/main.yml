@@ -7,7 +7,7 @@ on:
       - release
   push:
     branches:
-      - develop
+      - release
     tags:
       - 'v*'
 
@@ -39,7 +39,7 @@ jobs:
     needs: build-image
     uses: ./.github/workflows/docs.yml
     with:
-      deploy_pages: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || (github.ref_type == 'tag' && github.event.base_ref == 'refs/heads/release') }}
+      deploy_pages: ${{ github.event_name == 'push' && github.ref == 'refs/heads/release' }}
     permissions:
       pages: write
       id-token: write

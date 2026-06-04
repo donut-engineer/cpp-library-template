@@ -72,29 +72,14 @@ jobs:
       - name: Stage Pages
         if: inputs.deploy_pages
         run: |
-          mkdir -p "${{ github.workspace }}/_staging/dev"
           mkdir -p "${{ github.workspace }}/_staging/assets"
           mkdir -p "${{ github.workspace }}/_staging/api"
+          cp "${{ github.workspace }}/pages/index.html" \
+             "${{ github.workspace }}/_staging/index.html"
           cp -r "${{ github.workspace }}/pages/assets/." \
             "${{ github.workspace }}/_staging/assets/"
           cp -r "${{ github.workspace }}/install/linux-x64-clang-release/share/doc/my-library/." \
             "${{ github.workspace }}/_staging/api/"
-          cp "${{ github.workspace }}/pages/index.html" \
-             "${{ github.workspace }}/_staging/index.html"
-          cp "${{ github.workspace }}/pages/index.html" \
-             "${{ github.workspace }}/_staging/dev/index.html"
-          sed -i \
-            's|<title>cpp-library-template</title>|<title>cpp-library-template (dev)</title>|' \
-            "${{ github.workspace }}/_staging/dev/index.html"
-          sed -i \
-            's|href="api/"|href="../api/"|g' \
-            "${{ github.workspace }}/_staging/dev/index.html"
-          sed -i \
-            's|src="assets/|src="../assets/|g' \
-            "${{ github.workspace }}/_staging/dev/index.html"
-          sed -i \
-            's|<main class="container">|<main class="container">\n    <div role="alert">\n      <strong>Development Preview</strong> \&mdash; This page reflects the latest state of the\n      <code>develop</code> branch and may contain unreleased changes.\n      See the <a href="../">release page</a> for the latest stable version.\n    </div>|' \
-            "${{ github.workspace }}/_staging/dev/index.html"
 
       - name: Upload GitHub Pages artifact
         if: inputs.deploy_pages
