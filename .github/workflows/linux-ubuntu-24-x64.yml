@@ -153,7 +153,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
+            cmake --build --preset ${{ matrix.preset }} --target myLibraryCoverage anotherLibraryCoverage --parallel 16
 
       - name: Upload coverage to Codecov
         if: matrix.run_coverage
