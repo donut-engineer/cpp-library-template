@@ -75,12 +75,16 @@ jobs:
       - name: Load container image
         run: podman load -i devcontainer.tar
 
-      - name: Scaffold library
+      - name: Scaffold libraries
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             python3 scripts/addLibrary.py --name myLibrary
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name anotherLibrary
 
       - name: Restore dependency cache
         # addLibrary.py is included in the hash because it generates tests/CMakeLists.txt,
