@@ -177,7 +177,7 @@ class TestAddLibraryCommand:
     def test_root_cmake_coverage_target_added(self, root):
         add_library_command(root, "barBaz")
         cmake = (root / "CMakeLists.txt").read_text()
-        assert "add_custom_target(coverage)" in cmake
+        assert "add_custom_target(coverage ALL)" in cmake
         assert "add_dependencies(coverage barBazCoverage)" in cmake
 
     def test_root_cmake_coverage_chained_for_second_library(self, root):
@@ -215,7 +215,7 @@ _LINUX_YML = """\
           podman run --rm \\
             --volume "${{ github.workspace }}:/workspace:z" \\
             devcontainer:ci \\
-            cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
+            cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
 
       - name: Upload package artifacts
         with:
@@ -286,12 +286,12 @@ class TestUpdateWorkflows:
         content = self._read(root, "linux-ubuntu-24-x64.yml")
         assert "python3 scripts/addLibrary.py --name barBaz" in content
 
-    def test_linux_yml_coverage_step_unchanged(self, root):
+    def test_linux_yml_coverage_step_needs_no_explicit_target(self, root):
         self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
         add_library_command(root, "barBaz")
         content = self._read(root, "linux-ubuntu-24-x64.yml")
-        assert "--target coverage --parallel $(nproc)" in content
-        assert "barBazCoverage" not in content
+        assert "--parallel $(nproc)" in content
+        assert "--target" not in content.split("cmake --build --preset")[1].split("\n")[0]
 
     def test_linux_yml_artifact_path_added(self, root):
         self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
