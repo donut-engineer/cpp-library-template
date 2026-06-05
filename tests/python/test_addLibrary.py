@@ -174,6 +174,20 @@ class TestAddLibraryCommand:
         assert "barBazExample.cpp" not in cmake2
         assert "quxQuuxExample.cpp" not in cmake1
 
+    def test_root_cmake_coverage_target_added(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_custom_target(coverage)" in cmake
+        assert "add_dependencies(coverage barBazCoverage)" in cmake
+
+    def test_root_cmake_coverage_chained_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_dependencies(quxQuuxCoverage barBazCoverage)" in cmake
+        assert "add_dependencies(coverage quxQuuxCoverage)" in cmake
+        assert "add_dependencies(coverage barBazCoverage)" not in cmake
+
 
 # ---------------------------------------------------------------------------
 # Round 3: update_workflows
@@ -201,7 +215,7 @@ _LINUX_YML = """\
           podman run --rm \\
             --volume "${{ github.workspace }}:/workspace:z" \\
             devcontainer:ci \\
-            cmake --build --preset ${{ matrix.preset }} --target myLibraryCoverage --parallel 16
+            cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
 
       - name: Upload package artifacts
         with:
@@ -272,19 +286,12 @@ class TestUpdateWorkflows:
         content = self._read(root, "linux-ubuntu-24-x64.yml")
         assert "python3 scripts/addLibrary.py --name barBaz" in content
 
-    def test_linux_yml_coverage_target_added(self, root):
+    def test_linux_yml_coverage_step_unchanged(self, root):
         self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
         add_library_command(root, "barBaz")
         content = self._read(root, "linux-ubuntu-24-x64.yml")
-        assert "barBazCoverage --parallel 16" in content
-        assert content.index("myLibraryCoverage") < content.index("barBazCoverage")
-
-    def test_linux_yml_coverage_is_full_podman_block(self, root):
-        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
-        add_library_command(root, "barBaz")
-        lines = self._read(root, "linux-ubuntu-24-x64.yml").splitlines()
-        baz_idx = next(i for i, l in enumerate(lines) if "barBazCoverage" in l)
-        assert "podman run --rm" in lines[baz_idx - 3]
+        assert "--target coverage --parallel $(nproc)" in content
+        assert "barBazCoverage" not in content
 
     def test_linux_yml_artifact_path_added(self, root):
         self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
@@ -335,6 +342,25 @@ class TestUpdateWorkflows:
 
     def test_missing_workflow_files_does_not_fail(self, root):
         add_library_command(root, "barBaz")
+
+    def test_format_yml_without_scaffold_marker_unchanged(self, root):
+        no_marker = "      - name: Check formatting\n        run: |\n          echo ok\n"
+        self._write(root, "format.yml", no_marker)
+        add_library_command(root, "barBaz")
+        assert self._read(root, "format.yml") == no_marker
+
+    def test_docs_yml_without_cmake_target_marker_does_not_append(self, root):
+        docs_no_target = (
+            "      - name: Scaffold libraries\n"
+            "        run: |\n"
+            "          podman run --rm \\\n"
+            '            --volume "${{ github.workspace }}:/workspace:z" \\\n'
+            "            devcontainer:ci \\\n"
+            "            python3 scripts/addLibrary.py --name myLibrary\n"
+        )
+        self._write(root, "docs.yml", docs_no_target)
+        add_library_command(root, "barBaz")
+        assert "barBazDocs" not in self._read(root, "docs.yml")
 
 
 # ---------------------------------------------------------------------------

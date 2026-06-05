@@ -360,16 +360,6 @@ def _podman_scaffold_run(camel: str) -> str:
     )
 
 
-def _podman_coverage_run(camel: str) -> str:
-    return (
-        "          podman run --rm \\\n"
-        + _WF_VOLUME
-        + _WF_CONTAINER
-        + "            cmake --build --preset ${{ matrix.preset }} --target "
-        + f"{camel}Coverage --parallel 16\n"
-    )
-
-
 def _artifact_path_line(kebab: str) -> str:
     return (
         "            build/${{ matrix.preset }}/"
@@ -399,7 +389,6 @@ def _update_workflows(root: Path, dst: Names) -> list[str]:
 
     def _update_linux(text: str) -> str:
         text = _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
-        text = _insert_after_last(text, "Coverage --parallel 16", _podman_coverage_run(dst.camel))
         text = _insert_after_last(text, "build/${{ matrix.preset }}/", _artifact_path_line(dst.kebab))
         return text
 
@@ -427,6 +416,27 @@ def _update_workflows(root: Path, dst: Names) -> list[str]:
     _patch("docs.yml", _update_docs)
 
     return updated
+
+
+def _update_root_cmake_coverage(cmake_text: str, camel: str) -> str:
+    """Add or update the sequential coverage umbrella target in root CMakeLists.txt."""
+    if "add_custom_target(coverage)" not in cmake_text:
+        return cmake_text + (
+            "\nif(ENABLE_COVERAGE)\n"
+            "    add_custom_target(coverage)\n"
+            f"    add_dependencies(coverage {camel}Coverage)\n"
+            "endif()\n"
+        )
+    marker = "    add_dependencies(coverage "
+    idx = cmake_text.rfind(marker)
+    line_end = cmake_text.index("\n", idx) + 1
+    prev_target = cmake_text[idx + len(marker) : line_end - 2]
+    return (
+        cmake_text[:idx]
+        + f"    add_dependencies({camel}Coverage {prev_target})\n"
+        + f"    add_dependencies(coverage {camel}Coverage)\n"
+        + cmake_text[line_end:]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -475,10 +485,13 @@ def add_library_command(
 
     root_cmake = root / "CMakeLists.txt"
     cmake_text = root_cmake.read_text(encoding="utf-8")
+    new_cmake = cmake_text
     new_line = f"add_subdirectory(libs/{dst.camel})\n"
-    if new_line not in cmake_text:
-        cmake_text += new_line
-        root_cmake.write_text(cmake_text, encoding="utf-8")
+    if new_line not in new_cmake:
+        new_cmake += new_line
+    new_cmake = _update_root_cmake_coverage(new_cmake, dst.camel)
+    if new_cmake != cmake_text:
+        root_cmake.write_text(new_cmake, encoding="utf-8")
         created.append("CMakeLists.txt (updated)")
 
     created.extend(_update_workflows(root, dst))
