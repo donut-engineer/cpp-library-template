@@ -180,13 +180,21 @@ class TestAddLibraryCommand:
         assert "add_custom_target(coverage ALL)" in cmake
         assert "add_dependencies(coverage barBazCoverage)" in cmake
 
-    def test_root_cmake_coverage_chained_for_second_library(self, root):
+    def test_root_cmake_coverage_for_second_library(self, root):
         add_library_command(root, "barBaz")
         add_library_command(root, "quxQuux")
         cmake = (root / "CMakeLists.txt").read_text()
-        assert "add_dependencies(quxQuuxCoverage barBazCoverage)" in cmake
+        assert "add_dependencies(coverage barBazCoverage)" in cmake
         assert "add_dependencies(coverage quxQuuxCoverage)" in cmake
-        assert "add_dependencies(coverage barBazCoverage)" not in cmake
+        assert "add_dependencies(quxQuuxCoverage barBazCoverage)" not in cmake
+
+    def test_subdirectory_before_coverage_block_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        subdir_idx = cmake.index("add_subdirectory(libs/quxQuux)")
+        coverage_idx = cmake.index("if(ENABLE_COVERAGE)")
+        assert subdir_idx < coverage_idx
 
 
 # ---------------------------------------------------------------------------

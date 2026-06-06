@@ -419,24 +419,18 @@ def _update_workflows(root: Path, dst: Names) -> list[str]:
 
 
 def _update_root_cmake_coverage(cmake_text: str, camel: str) -> str:
-    """Add or update the sequential coverage umbrella target in root CMakeLists.txt."""
+    """Add or update the coverage umbrella target in root CMakeLists.txt."""
+    new_dep = f"    add_dependencies(coverage {camel}Coverage)\n"
     if "add_custom_target(coverage ALL)" not in cmake_text:
         return cmake_text + (
             "\nif(ENABLE_COVERAGE)\n"
             "    add_custom_target(coverage ALL)\n"
-            f"    add_dependencies(coverage {camel}Coverage)\n"
-            "endif()\n"
+            + new_dep
+            + "endif()\n"
         )
-    marker = "    add_dependencies(coverage "
-    idx = cmake_text.rfind(marker)
-    line_end = cmake_text.index("\n", idx) + 1
-    prev_target = cmake_text[idx + len(marker) : line_end - 2]
-    return (
-        cmake_text[:idx]
-        + f"    add_dependencies({camel}Coverage {prev_target})\n"
-        + f"    add_dependencies(coverage {camel}Coverage)\n"
-        + cmake_text[line_end:]
-    )
+    coverage_start = cmake_text.index("if(ENABLE_COVERAGE)")
+    endif_idx = cmake_text.index("endif()\n", coverage_start)
+    return cmake_text[:endif_idx] + new_dep + cmake_text[endif_idx:]
 
 
 # ---------------------------------------------------------------------------
@@ -488,7 +482,12 @@ def add_library_command(
     new_cmake = cmake_text
     new_line = f"add_subdirectory(libs/{dst.camel})\n"
     if new_line not in new_cmake:
-        new_cmake += new_line
+        coverage_marker = "\nif(ENABLE_COVERAGE)"
+        if coverage_marker in new_cmake:
+            idx = new_cmake.index(coverage_marker)
+            new_cmake = new_cmake[:idx] + new_line + new_cmake[idx:]
+        else:
+            new_cmake += new_line
     new_cmake = _update_root_cmake_coverage(new_cmake, dst.camel)
     if new_cmake != cmake_text:
         root_cmake.write_text(new_cmake, encoding="utf-8")
