@@ -18,6 +18,7 @@ include(FetchContent)
 FetchContent_Declare(cmake_library_support
     GIT_REPOSITORY https://github.com/donut-engineer/cmake-library-support.git
     GIT_TAG v2.5.0
+    GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(cmake_library_support)
 
