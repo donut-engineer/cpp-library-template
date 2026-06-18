@@ -51,7 +51,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build build/linux-x64-clang-release --target myLibraryDocs anotherLibraryDocs
+            cmake --build build/linux-x64-clang-release --target docs
 
       - name: Install Documentation
         run: |

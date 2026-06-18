@@ -343,14 +343,6 @@ def _insert_after_last(text: str, marker: str, new_content: str) -> str:
     return text[:line_end] + new_content + text[line_end:]
 
 
-def _append_to_line(text: str, marker: str, suffix: str) -> str:
-    idx = text.find(marker)
-    if idx == -1:
-        return text
-    line_end = text.index("\n", idx)
-    return text[:line_end] + suffix + text[line_end:]
-
-
 def _podman_scaffold_run(camel: str) -> str:
     return (
         "          podman run --rm \\\n"
@@ -402,13 +394,10 @@ def _update_workflows(root: Path, dst: Names) -> list[str]:
         return text
 
     def _update_docs(text: str) -> str:
-        text = _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
-        text = _append_to_line(
-            text,
-            "cmake --build build/linux-x64-clang-release --target",
-            f" {dst.camel}Docs",
-        )
-        return text
+        # Each library's docs target is wired into the root 'docs' umbrella
+        # target (see _update_root_cmake_docs), so the workflow keeps building
+        # the stable '--target docs' and needs no per-library edits here.
+        return _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
 
     _patch("format.yml", _update_format)
     _patch("linux-ubuntu-24-x64.yml", _update_linux)
@@ -430,6 +419,30 @@ def _update_root_cmake_coverage(cmake_text: str, camel: str) -> str:
         )
     coverage_start = cmake_text.index("if(ENABLE_COVERAGE)")
     endif_idx = cmake_text.index("endif()\n", coverage_start)
+    return cmake_text[:endif_idx] + new_dep + cmake_text[endif_idx:]
+
+
+def _update_root_cmake_docs(cmake_text: str, camel: str) -> str:
+    """Add or update the docs umbrella target in root CMakeLists.txt.
+
+    Each library's per-library '{camel}Docs' target is created only when
+    BUILD_DOCS is on and Doxygen is found, so the dependency is guarded with
+    if(TARGET ...) to keep configuration working when docs are unavailable.
+    """
+    new_dep = (
+        f"    if(TARGET {camel}Docs)\n"
+        f"        add_dependencies(docs {camel}Docs)\n"
+        f"    endif()\n"
+    )
+    if "add_custom_target(docs)" not in cmake_text:
+        return cmake_text + (
+            "\nif(BUILD_DOCS)\n"
+            "    add_custom_target(docs)\n"
+            + new_dep
+            + "endif()\n"
+        )
+    docs_start = cmake_text.index("if(BUILD_DOCS)")
+    endif_idx = cmake_text.index("\nendif()\n", docs_start) + 1
     return cmake_text[:endif_idx] + new_dep + cmake_text[endif_idx:]
 
 
@@ -489,6 +502,7 @@ def add_library_command(
         else:
             new_cmake += new_line
     new_cmake = _update_root_cmake_coverage(new_cmake, dst.camel)
+    new_cmake = _update_root_cmake_docs(new_cmake, dst.camel)
     if new_cmake != cmake_text:
         root_cmake.write_text(new_cmake, encoding="utf-8")
         created.append("CMakeLists.txt (updated)")

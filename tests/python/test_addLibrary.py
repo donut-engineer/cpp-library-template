@@ -196,6 +196,33 @@ class TestAddLibraryCommand:
         coverage_idx = cmake.index("if(ENABLE_COVERAGE)")
         assert subdir_idx < coverage_idx
 
+    def test_root_cmake_docs_target_added(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_custom_target(docs)" in cmake
+        assert "add_dependencies(docs barBazDocs)" in cmake
+
+    def test_root_cmake_docs_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_dependencies(docs barBazDocs)" in cmake
+        assert "add_dependencies(docs quxQuuxDocs)" in cmake
+        assert cmake.count("add_custom_target(docs)") == 1
+
+    def test_docs_dependencies_guarded_by_target_existence(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "if(TARGET barBazDocs)" in cmake
+
+    def test_subdirectory_before_docs_block_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        subdir_idx = cmake.index("add_subdirectory(libs/quxQuux)")
+        docs_idx = cmake.index("add_custom_target(docs)")
+        assert subdir_idx < docs_idx
+
 
 # ---------------------------------------------------------------------------
 # Round 3: update_workflows
@@ -255,7 +282,7 @@ _DOCS_YML = """\
           podman run --rm \\
             --volume "${{ github.workspace }}:/workspace:z" \\
             devcontainer:ci \\
-            cmake --build build/linux-x64-clang-release --target myLibraryDocs
+            cmake --build build/linux-x64-clang-release --target docs
 """
 
 
@@ -336,11 +363,15 @@ class TestUpdateWorkflows:
         content = self._read(root, "docs.yml")
         assert "python3 scripts/addLibrary.py --name barBaz" in content
 
-    def test_docs_yml_docs_target_appended(self, root):
+    def test_docs_yml_target_line_not_modified(self, root):
+        # The docs umbrella target lives in the root CMakeLists.txt, so the
+        # workflow always builds the stable '--target docs' and the YAML line
+        # must not gain per-library docs target names.
         self._write(root, "docs.yml", _DOCS_YML)
         add_library_command(root, "barBaz")
         content = self._read(root, "docs.yml")
-        assert "myLibraryDocs barBazDocs" in content
+        assert "--target docs" in content
+        assert "barBazDocs" not in content
 
     # Graceful handling
     def test_no_github_dir_does_not_fail(self, root):
@@ -356,19 +387,6 @@ class TestUpdateWorkflows:
         self._write(root, "format.yml", no_marker)
         add_library_command(root, "barBaz")
         assert self._read(root, "format.yml") == no_marker
-
-    def test_docs_yml_without_cmake_target_marker_does_not_append(self, root):
-        docs_no_target = (
-            "      - name: Scaffold libraries\n"
-            "        run: |\n"
-            "          podman run --rm \\\n"
-            '            --volume "${{ github.workspace }}:/workspace:z" \\\n'
-            "            devcontainer:ci \\\n"
-            "            python3 scripts/addLibrary.py --name myLibrary\n"
-        )
-        self._write(root, "docs.yml", docs_no_target)
-        add_library_command(root, "barBaz")
-        assert "barBazDocs" not in self._read(root, "docs.yml")
 
 
 # ---------------------------------------------------------------------------
