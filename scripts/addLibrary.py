@@ -410,10 +410,10 @@ def _update_workflows(root: Path, dst: Names) -> list[str]:
 def _update_root_cmake_coverage(cmake_text: str, camel: str) -> str:
     """Add or update the coverage umbrella target in root CMakeLists.txt."""
     new_dep = f"    add_dependencies(coverage {camel}Coverage)\n"
-    if "add_custom_target(coverage ALL)" not in cmake_text:
+    if "add_custom_target(coverage)" not in cmake_text:
         return cmake_text + (
             "\nif(ENABLE_COVERAGE)\n"
-            "    add_custom_target(coverage ALL)\n"
+            "    add_custom_target(coverage)\n"
             + new_dep
             + "endif()\n"
         )

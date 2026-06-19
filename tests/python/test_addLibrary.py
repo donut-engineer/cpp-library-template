@@ -177,7 +177,8 @@ class TestAddLibraryCommand:
     def test_root_cmake_coverage_target_added(self, root):
         add_library_command(root, "barBaz")
         cmake = (root / "CMakeLists.txt").read_text()
-        assert "add_custom_target(coverage ALL)" in cmake
+        assert "add_custom_target(coverage)" in cmake
+        assert "add_custom_target(coverage ALL)" not in cmake
         assert "add_dependencies(coverage barBazCoverage)" in cmake
 
     def test_root_cmake_coverage_for_second_library(self, root):

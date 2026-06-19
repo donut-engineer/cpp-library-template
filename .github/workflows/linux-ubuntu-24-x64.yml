@@ -149,13 +149,29 @@ jobs:
             devcontainer:ci \
             cmake --preset ${{ matrix.preset }} -DENABLE_COVERAGE=ON
 
-      - name: Build coverage (${{ matrix.preset }})
+      - name: Build with coverage instrumentation (${{ matrix.preset }})
         if: matrix.run_coverage
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
+
+      - name: Run tests for coverage (${{ matrix.preset }})
+        if: matrix.run_coverage
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            ctest --preset ${{ matrix.preset }} --output-on-failure
+
+      - name: Generate coverage reports (${{ matrix.preset }})
+        if: matrix.run_coverage
+        run: |
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            cmake --build --preset ${{ matrix.preset }} --target coverage
 
       - name: Upload coverage to Codecov
         if: matrix.run_coverage
