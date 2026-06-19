@@ -161,7 +161,7 @@ class TestAddLibraryCommand:
     def test_tests_cmake_named_coverage_target(self, root):
         add_library_command(root, "barBaz")
         cmake = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
-        assert "NAME barBazCoverage" in cmake
+        assert "add_custom_target(barBazCoverage" in cmake
         assert "if(NOT TARGET coverage)" not in cmake
 
     def test_multiple_libraries_unique_coverage_targets(self, root):
@@ -169,8 +169,8 @@ class TestAddLibraryCommand:
         add_library_command(root, "quxQuux")
         cmake1 = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
         cmake2 = (root / "libs" / "quxQuux" / "tests" / "CMakeLists.txt").read_text()
-        assert "NAME barBazCoverage" in cmake1
-        assert "NAME quxQuuxCoverage" in cmake2
+        assert "add_custom_target(barBazCoverage" in cmake1
+        assert "add_custom_target(quxQuuxCoverage" in cmake2
         assert "barBazExample.cpp" not in cmake2
         assert "quxQuuxExample.cpp" not in cmake1
 
