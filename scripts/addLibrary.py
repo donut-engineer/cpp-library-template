@@ -285,7 +285,27 @@ gtest_add_tests(TARGET {camel}Tests)
 
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET {camel}Tests)
-    add_coverage_report_target(TEST_TARGET {camel}Tests NAME {camel}Coverage)
+    find_program(GCOVR_EXECUTABLE gcovr REQUIRED)
+    add_custom_target({camel}Coverage
+        COMMAND "${{CMAKE_COMMAND}}" -E make_directory
+            "${{CMAKE_BINARY_DIR}}/{camel}Coverage/html"
+        COMMAND ctest --output-on-failure
+        COMMAND "${{GCOVR_EXECUTABLE}}"
+            --root "${{CMAKE_SOURCE_DIR}}"
+            --exclude ".*/googletest/.*"
+            --exclude ".*/googlemock/.*"
+            --exclude "/usr/.*"
+            --html-details
+                "${{CMAKE_BINARY_DIR}}/{camel}Coverage/html/index.html"
+            --print-summary
+            --fail-under-line 100
+            "${{CMAKE_BINARY_DIR}}/libs/{camel}"
+        COMMAND "${{CMAKE_COMMAND}}" -E echo
+            "Coverage report: ${{CMAKE_BINARY_DIR}}/{camel}Coverage/html/index.html"
+        WORKING_DIRECTORY "${{CMAKE_CURRENT_BINARY_DIR}}"
+        DEPENDS {camel}Tests
+        COMMENT "Running tests and generating coverage report"
+    )
 endif()
 
 if(ENABLE_ASAN)
