@@ -32,8 +32,10 @@ jobs:
       - name: Add LLVM to PATH
         run: echo "$(brew --prefix llvm)/bin" >> $GITHUB_PATH
 
-      - name: Scaffold library
-        run: python3 scripts/addLibrary.py --name myLibrary
+      - name: Scaffold libraries
+        run: |
+          python3 scripts/addLibrary.py --name myLibrary
+          python3 scripts/addLibrary.py --name anotherLibrary
 
       - name: Restore dependency cache
         uses: actions/cache@v5
@@ -63,5 +65,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+            build/${{ matrix.preset }}/another-library-*.${{ matrix.package_ext }}
           if-no-files-found: error

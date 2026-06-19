@@ -285,7 +285,7 @@ gtest_add_tests(TARGET {camel}Tests)
 
 if(ENABLE_COVERAGE)
     target_enable_coverage(TARGET {camel}Tests)
-    add_coverage_report_target(TEST_TARGET {camel}Tests)
+    add_coverage_report_target(TEST_TARGET {camel}Tests NAME {camel}Coverage)
 endif()
 
 if(ENABLE_ASAN)
@@ -296,9 +296,9 @@ endif()
 """
 
 _EXAMPLES_CMAKE_TEMPLATE = """\
-add_executable(example example.cpp)
+add_executable({camel}Example {camel}Example.cpp)
 
-target_link_libraries(example
+target_link_libraries({camel}Example
     PRIVATE
         {camel}
 )
@@ -325,6 +325,125 @@ See the [repository README](../../README.md) for build system setup and availabl
 
 MIT — see [LICENSE](../../LICENSE).
 """
+
+
+# ---------------------------------------------------------------------------
+# Workflow updaters
+# ---------------------------------------------------------------------------
+
+_WF_VOLUME = '            --volume "${{ github.workspace }}:/workspace:z" \\\n'
+_WF_CONTAINER = "            devcontainer:ci \\\n"
+
+
+def _insert_after_last(text: str, marker: str, new_content: str) -> str:
+    idx = text.rfind(marker)
+    if idx == -1:
+        return text
+    line_end = text.index("\n", idx) + 1
+    return text[:line_end] + new_content + text[line_end:]
+
+
+def _podman_scaffold_run(camel: str) -> str:
+    return (
+        "          podman run --rm \\\n"
+        + _WF_VOLUME
+        + _WF_CONTAINER
+        + f"            python3 scripts/addLibrary.py --name {camel}\n"
+    )
+
+
+def _artifact_path_line(kebab: str) -> str:
+    return (
+        "            build/${{ matrix.preset }}/"
+        + f"{kebab}-*.${{{{ matrix.package_ext }}}}\n"
+    )
+
+
+def _update_workflows(root: Path, dst: Names) -> list[str]:
+    workflows = root / ".github" / "workflows"
+    if not workflows.is_dir():
+        return []
+
+    updated: list[str] = []
+
+    def _patch(name: str, transform) -> None:
+        path = workflows / name
+        if not path.is_file():
+            return
+        text = path.read_text(encoding="utf-8")
+        new_text = transform(text)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+            updated.append(f".github/workflows/{name} (updated)")
+
+    def _update_format(text: str) -> str:
+        return _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+
+    def _update_linux(text: str) -> str:
+        text = _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+        text = _insert_after_last(text, "build/${{ matrix.preset }}/", _artifact_path_line(dst.kebab))
+        return text
+
+    def _update_macos(text: str) -> str:
+        text = _insert_after_last(
+            text,
+            "scripts/addLibrary.py --name ",
+            f"          python3 scripts/addLibrary.py --name {dst.camel}\n",
+        )
+        text = _insert_after_last(text, "build/${{ matrix.preset }}/", _artifact_path_line(dst.kebab))
+        return text
+
+    def _update_docs(text: str) -> str:
+        # Each library's docs target is wired into the root 'docs' umbrella
+        # target (see _update_root_cmake_docs), so the workflow keeps building
+        # the stable '--target docs' and needs no per-library edits here.
+        return _insert_after_last(text, "scripts/addLibrary.py --name ", _podman_scaffold_run(dst.camel))
+
+    _patch("format.yml", _update_format)
+    _patch("linux-ubuntu-24-x64.yml", _update_linux)
+    _patch("macos-x64.yml", _update_macos)
+    _patch("docs.yml", _update_docs)
+
+    return updated
+
+
+def _update_root_cmake_coverage(cmake_text: str, camel: str) -> str:
+    """Add or update the coverage umbrella target in root CMakeLists.txt."""
+    new_dep = f"    add_dependencies(coverage {camel}Coverage)\n"
+    if "add_custom_target(coverage ALL)" not in cmake_text:
+        return cmake_text + (
+            "\nif(ENABLE_COVERAGE)\n"
+            "    add_custom_target(coverage ALL)\n"
+            + new_dep
+            + "endif()\n"
+        )
+    coverage_start = cmake_text.index("if(ENABLE_COVERAGE)")
+    endif_idx = cmake_text.index("endif()\n", coverage_start)
+    return cmake_text[:endif_idx] + new_dep + cmake_text[endif_idx:]
+
+
+def _update_root_cmake_docs(cmake_text: str, camel: str) -> str:
+    """Add or update the docs umbrella target in root CMakeLists.txt.
+
+    Each library's per-library '{camel}Docs' target is created only when
+    BUILD_DOCS is on and Doxygen is found, so the dependency is guarded with
+    if(TARGET ...) to keep configuration working when docs are unavailable.
+    """
+    new_dep = (
+        f"    if(TARGET {camel}Docs)\n"
+        f"        add_dependencies(docs {camel}Docs)\n"
+        f"    endif()\n"
+    )
+    if "add_custom_target(docs)" not in cmake_text:
+        return cmake_text + (
+            "\nif(BUILD_DOCS)\n"
+            "    add_custom_target(docs)\n"
+            + new_dep
+            + "endif()\n"
+        )
+    docs_start = cmake_text.index("if(BUILD_DOCS)")
+    endif_idx = cmake_text.index("\nendif()\n", docs_start) + 1
+    return cmake_text[:endif_idx] + new_dep + cmake_text[endif_idx:]
 
 
 # ---------------------------------------------------------------------------
@@ -366,18 +485,29 @@ def add_library_command(
     _write("src/CMakeLists.txt", _SRC_CMAKE_TEMPLATE.format(**ctx))
     _write(f"tests/test{dst.pascal}.cpp", _TEST_TEMPLATE.format(**ctx))
     _write("tests/CMakeLists.txt", _TESTS_CMAKE_TEMPLATE.format(**ctx))
-    _write("examples/example.cpp", _EXAMPLE_TEMPLATE.format(**ctx))
+    _write(f"examples/{dst.camel}Example.cpp", _EXAMPLE_TEMPLATE.format(**ctx))
     _write("examples/CMakeLists.txt", _EXAMPLES_CMAKE_TEMPLATE.format(**ctx))
     _write("README.md", _README_TEMPLATE.format(**ctx))
     _write("docs/.gitkeep", "")
 
     root_cmake = root / "CMakeLists.txt"
     cmake_text = root_cmake.read_text(encoding="utf-8")
+    new_cmake = cmake_text
     new_line = f"add_subdirectory(libs/{dst.camel})\n"
-    if new_line not in cmake_text:
-        cmake_text += new_line
-        root_cmake.write_text(cmake_text, encoding="utf-8")
+    if new_line not in new_cmake:
+        coverage_marker = "\nif(ENABLE_COVERAGE)"
+        if coverage_marker in new_cmake:
+            idx = new_cmake.index(coverage_marker)
+            new_cmake = new_cmake[:idx] + new_line + new_cmake[idx:]
+        else:
+            new_cmake += new_line
+    new_cmake = _update_root_cmake_coverage(new_cmake, dst.camel)
+    new_cmake = _update_root_cmake_docs(new_cmake, dst.camel)
+    if new_cmake != cmake_text:
+        root_cmake.write_text(new_cmake, encoding="utf-8")
         created.append("CMakeLists.txt (updated)")
+
+    created.extend(_update_workflows(root, dst))
 
     return created
 

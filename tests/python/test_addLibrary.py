@@ -119,7 +119,7 @@ class TestAddLibraryCommand:
 
     def test_creates_example_file(self, root):
         add_library_command(root, "barBaz")
-        example = root / "libs" / "barBaz" / "examples" / "example.cpp"
+        example = root / "libs" / "barBaz" / "examples" / "barBazExample.cpp"
         assert example.is_file()
         assert "barBaz/barBaz.hpp" in example.read_text()
 
@@ -127,7 +127,9 @@ class TestAddLibraryCommand:
         add_library_command(root, "barBaz")
         cmake = root / "libs" / "barBaz" / "examples" / "CMakeLists.txt"
         assert cmake.is_file()
-        assert "barBaz" in cmake.read_text()
+        content = cmake.read_text()
+        assert "barBazExample" in content
+        assert "barBazExample.cpp" in content
 
     def test_creates_readme(self, root):
         add_library_command(root, "barBaz")
@@ -156,9 +158,239 @@ class TestAddLibraryCommand:
         with pytest.raises(RuntimeError, match="already exists"):
             add_library_command(root, "barBaz")
 
+    def test_tests_cmake_named_coverage_target(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
+        assert "NAME barBazCoverage" in cmake
+        assert "if(NOT TARGET coverage)" not in cmake
+
+    def test_multiple_libraries_unique_coverage_targets(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake1 = (root / "libs" / "barBaz" / "tests" / "CMakeLists.txt").read_text()
+        cmake2 = (root / "libs" / "quxQuux" / "tests" / "CMakeLists.txt").read_text()
+        assert "NAME barBazCoverage" in cmake1
+        assert "NAME quxQuuxCoverage" in cmake2
+        assert "barBazExample.cpp" not in cmake2
+        assert "quxQuuxExample.cpp" not in cmake1
+
+    def test_root_cmake_coverage_target_added(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_custom_target(coverage ALL)" in cmake
+        assert "add_dependencies(coverage barBazCoverage)" in cmake
+
+    def test_root_cmake_coverage_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_dependencies(coverage barBazCoverage)" in cmake
+        assert "add_dependencies(coverage quxQuuxCoverage)" in cmake
+        assert "add_dependencies(quxQuuxCoverage barBazCoverage)" not in cmake
+
+    def test_subdirectory_before_coverage_block_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        subdir_idx = cmake.index("add_subdirectory(libs/quxQuux)")
+        coverage_idx = cmake.index("if(ENABLE_COVERAGE)")
+        assert subdir_idx < coverage_idx
+
+    def test_root_cmake_docs_target_added(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_custom_target(docs)" in cmake
+        assert "add_dependencies(docs barBazDocs)" in cmake
+
+    def test_root_cmake_docs_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "add_dependencies(docs barBazDocs)" in cmake
+        assert "add_dependencies(docs quxQuuxDocs)" in cmake
+        assert cmake.count("add_custom_target(docs)") == 1
+
+    def test_docs_dependencies_guarded_by_target_existence(self, root):
+        add_library_command(root, "barBaz")
+        cmake = (root / "CMakeLists.txt").read_text()
+        assert "if(TARGET barBazDocs)" in cmake
+
+    def test_subdirectory_before_docs_block_for_second_library(self, root):
+        add_library_command(root, "barBaz")
+        add_library_command(root, "quxQuux")
+        cmake = (root / "CMakeLists.txt").read_text()
+        subdir_idx = cmake.index("add_subdirectory(libs/quxQuux)")
+        docs_idx = cmake.index("add_custom_target(docs)")
+        assert subdir_idx < docs_idx
+
 
 # ---------------------------------------------------------------------------
-# Round 3: main() CLI entry point
+# Round 3: update_workflows
+# ---------------------------------------------------------------------------
+
+_FORMAT_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+"""
+
+_LINUX_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Build coverage
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
+
+      - name: Upload package artifacts
+        with:
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+"""
+
+_MACOS_YML = """\
+      - name: Scaffold libraries
+        run: |
+          python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Upload package artifacts
+        with:
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+"""
+
+_DOCS_YML = """\
+      - name: Scaffold libraries
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            python3 scripts/addLibrary.py --name myLibrary
+
+      - name: Generate Documentation
+        run: |
+          podman run --rm \\
+            --volume "${{ github.workspace }}:/workspace:z" \\
+            devcontainer:ci \\
+            cmake --build build/linux-x64-clang-release --target docs
+"""
+
+
+class TestUpdateWorkflows:
+    @pytest.fixture
+    def root(self, tmp_path):
+        (tmp_path / "CMakeLists.txt").write_text("project(cpp-library-template)\n")
+        (tmp_path / ".github" / "workflows").mkdir(parents=True)
+        return tmp_path
+
+    def _write(self, root, name, content):
+        (root / ".github" / "workflows" / name).write_text(content)
+
+    def _read(self, root, name):
+        return (root / ".github" / "workflows" / name).read_text()
+
+    # format.yml
+    def test_format_yml_scaffold_added(self, root):
+        self._write(root, "format.yml", _FORMAT_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "format.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+        assert content.index("myLibrary") < content.index("barBaz")
+
+    def test_format_yml_scaffold_is_full_podman_block(self, root):
+        self._write(root, "format.yml", _FORMAT_YML)
+        add_library_command(root, "barBaz")
+        lines = self._read(root, "format.yml").splitlines()
+        baz_idx = next(i for i, l in enumerate(lines) if "barBaz" in l and "addLibrary" in l)
+        assert "podman run --rm" in lines[baz_idx - 3]
+
+    # linux-ubuntu-24-x64.yml
+    def test_linux_yml_scaffold_added(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+
+    def test_linux_yml_coverage_step_needs_no_explicit_target(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "--parallel $(nproc)" in content
+        assert "--target" not in content.split("cmake --build --preset")[1].split("\n")[0]
+
+    def test_linux_yml_artifact_path_added(self, root):
+        self._write(root, "linux-ubuntu-24-x64.yml", _LINUX_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "linux-ubuntu-24-x64.yml")
+        assert "bar-baz-*.${{ matrix.package_ext }}" in content
+        assert content.index("my-library-") < content.index("bar-baz-")
+
+    # macos-x64.yml
+    def test_macos_yml_scaffold_added(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "macos-x64.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+        assert content.index("myLibrary") < content.index("barBaz")
+
+    def test_macos_yml_scaffold_is_simple_line_not_podman(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        lines = self._read(root, "macos-x64.yml").splitlines()
+        baz_line = next(l for l in lines if "barBaz" in l and "addLibrary" in l)
+        assert "podman" not in baz_line
+
+    def test_macos_yml_artifact_path_added(self, root):
+        self._write(root, "macos-x64.yml", _MACOS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "macos-x64.yml")
+        assert "bar-baz-*.${{ matrix.package_ext }}" in content
+
+    # docs.yml
+    def test_docs_yml_scaffold_added(self, root):
+        self._write(root, "docs.yml", _DOCS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "docs.yml")
+        assert "python3 scripts/addLibrary.py --name barBaz" in content
+
+    def test_docs_yml_target_line_not_modified(self, root):
+        # The docs umbrella target lives in the root CMakeLists.txt, so the
+        # workflow always builds the stable '--target docs' and the YAML line
+        # must not gain per-library docs target names.
+        self._write(root, "docs.yml", _DOCS_YML)
+        add_library_command(root, "barBaz")
+        content = self._read(root, "docs.yml")
+        assert "--target docs" in content
+        assert "barBazDocs" not in content
+
+    # Graceful handling
+    def test_no_github_dir_does_not_fail(self, root):
+        import shutil
+        shutil.rmtree(root / ".github")
+        add_library_command(root, "barBaz")
+
+    def test_missing_workflow_files_does_not_fail(self, root):
+        add_library_command(root, "barBaz")
+
+    def test_format_yml_without_scaffold_marker_unchanged(self, root):
+        no_marker = "      - name: Check formatting\n        run: |\n          echo ok\n"
+        self._write(root, "format.yml", no_marker)
+        add_library_command(root, "barBaz")
+        assert self._read(root, "format.yml") == no_marker
+
+
+# ---------------------------------------------------------------------------
+# Round 5: main() CLI entry point
 # ---------------------------------------------------------------------------
 
 class TestMain:

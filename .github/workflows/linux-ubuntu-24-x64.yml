@@ -75,12 +75,16 @@ jobs:
       - name: Load container image
         run: podman load -i devcontainer.tar
 
-      - name: Scaffold library
+      - name: Scaffold libraries
         run: |
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
             python3 scripts/addLibrary.py --name myLibrary
+          podman run --rm \
+            --volume "${{ github.workspace }}:/workspace:z" \
+            devcontainer:ci \
+            python3 scripts/addLibrary.py --name anotherLibrary
 
       - name: Restore dependency cache
         # addLibrary.py is included in the hash because it generates tests/CMakeLists.txt,
@@ -132,7 +136,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+          path: |
+            build/${{ matrix.preset }}/my-library-*.${{ matrix.package_ext }}
+            build/${{ matrix.preset }}/another-library-*.${{ matrix.package_ext }}
           if-no-files-found: error
 
       - name: Configure (${{ matrix.preset }} with coverage)
@@ -149,7 +155,7 @@ jobs:
           podman run --rm \
             --volume "${{ github.workspace }}:/workspace:z" \
             devcontainer:ci \
-            cmake --build --preset ${{ matrix.preset }} --target coverage --parallel $(nproc)
+            cmake --build --preset ${{ matrix.preset }} --parallel $(nproc)
 
       - name: Upload coverage to Codecov
         if: matrix.run_coverage
