@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Restore container image cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: devcontainer.tar
           key: devcontainer-${{ hashFiles('.devcontainer/Dockerfile') }}
@@ -85,7 +85,7 @@ jobs:
       - name: Restore dependency cache
         # addLibrary.py is included in the hash because it generates tests/CMakeLists.txt,
         # which declares the googletest FetchContent dependency and its pinned version.
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: build/${{ matrix.preset }}/_deps
           key: deps-${{ runner.os }}-${{ matrix.preset }}-${{ hashFiles('CMakeLists.txt', 'scripts/addLibrary.py') }}
